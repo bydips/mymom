@@ -15,8 +15,9 @@
    12. Record sheet and keypad
    13. Pickers and edit forms
    14. Manage accounts
-   15. Dark theme details
-   16. Reduced motion
+   15. Security and lock screen
+   16. Dark theme details
+   17. Reduced motion
 */
 
 /* ======================================================================
@@ -399,15 +400,6 @@ main {
 
 .btn.warnb:disabled {
   opacity: .4;
-}
-
-a.btn.ext {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 22px;
-  color: #fff;
-  text-decoration: none;
 }
 
 /* Round icon button */
@@ -1423,9 +1415,18 @@ a.btn.ext {
 }
 
 .hlr .hv {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
+}
+
+.hlr .hv svg.i {
+  width: 14px;
+  height: 14px;
+  color: #a5aab0;
 }
 
 /* Highlight icon */
@@ -1708,6 +1709,12 @@ a.btn.ext {
   color: var(--mute);
   font-size: 15px;
   line-height: 1.55;
+}
+
+.link {
+  color: var(--deep);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .upd {
@@ -2969,7 +2976,162 @@ body.hide #f3 {
 }
 
 /* ======================================================================
-   15. Dark theme details
+   15. Security and lock screen
+   ====================================================================== */
+
+/* Options in Preferences */
+.radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--mute);
+  border-radius: 50%;
+}
+
+.pick[aria-checked="true"] .radio {
+  border: 7px solid var(--deep);
+}
+
+.pick:disabled {
+  cursor: not-allowed;
+}
+
+.pick:disabled b,
+.pick:disabled .radio {
+  opacity: .4;
+}
+
+/* Full screen and never see-through, so nothing shows behind it */
+dialog.pin {
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(12px, 3dvh, 28px);
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 20px 20px calc(16px + env(safe-area-inset-bottom));
+  overflow: auto;
+  border-radius: 0;
+  background: var(--bg);
+  animation: none;
+}
+
+.pin::backdrop {
+  background: var(--bg);
+}
+
+html.away body {
+  visibility: hidden;
+}
+
+.pin-x {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+}
+
+.pin-top {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 340px;
+  text-align: center;
+}
+
+.pin-top .av {
+  background: var(--deep-soft);
+  color: var(--deep);
+}
+
+.pin-top h2 {
+  font-size: 22px;
+}
+
+.pin-top p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 15px;
+}
+
+.pin-dots {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.pin-dots i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--mute);
+  border-radius: 50%;
+}
+
+.pin-dots .on {
+  border-color: var(--deep);
+  background: var(--deep);
+}
+
+.pin-top .pin-msg {
+  min-height: 22px;
+  color: var(--exp);
+  font-weight: 600;
+}
+
+.pin-keys {
+  display: grid;
+  grid-template-columns: repeat(3, clamp(56px, 10dvh, 76px));
+  gap: clamp(8px, 1.8dvh, 16px) 24px;
+}
+
+.pin-keys button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.pin-keys button:active {
+  background: var(--deep-soft);
+}
+
+.pin-keys button:disabled {
+  opacity: .4;
+}
+
+.pin-keys .plain {
+  background: none;
+}
+
+.pin-keys svg.i {
+  width: 30px;
+  height: 30px;
+}
+
+.pin-link {
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--deep);
+  font-weight: 600;
+}
+
+.pin-wipe {
+  width: 100%;
+  max-width: 340px;
+}
+
+.pin-wipe .btn.alt {
+  margin-top: 10px;
+}
+
+/* ======================================================================
+   16. Dark theme details
    ====================================================================== */
 
 /* Only what the colour names in section 1 can't cover. */
@@ -3057,12 +3219,12 @@ html[data-saku="dark"] [aria-checked=true] > .sw2 {
 
 html[data-saku="dark"] .hi.good {
   background: var(--inc-soft);
-  color: var(--info);
+  color: var(--inc);
 }
 
 html[data-saku="dark"] .hi.bad {
   background: var(--exp-soft);
-  color: var(--info);
+  color: var(--exp);
 }
 
 html[data-saku="dark"] .hi.warn {
@@ -3080,7 +3242,7 @@ html[data-saku="dark"] .row.kid::after {
 }
 
 /* ======================================================================
-   16. Reduced motion
+   17. Reduced motion
    ====================================================================== */
 
 @media (prefers-reduced-motion: reduce) {

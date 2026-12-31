@@ -200,13 +200,13 @@ const searchBox = (id, v, ph) => html`
 `;
 
 const sampleNote = () =>
-  clearableDummies().tx.length
+  listItems('tx').some(isDummyRecord)
     ? html`
         <p class="note pad">
           ${
             T(
-              'This is dummy data. Ready to make your own records? Clear it in Settings, Dummy data.',
-              'Ini data contoh. Siap mencatat sendiri? Hapus di Pengaturan, Data contoh.',
+              'This is dummy data. Ready to make your own records? Go to Settings, Preset.',
+              'Ini data contoh. Siap mencatat sendiri? Buka Pengaturan, Preset.',
             )
           }
         </p>

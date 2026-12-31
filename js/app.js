@@ -157,6 +157,18 @@ const applyTimeframe = () => {
   render();
 };
 
+const replaceAllData = (button, makeData, message) => confirmTap(
+  button,
+  T('Tap again to replace everything', 'Ketuk lagi untuk ganti semua'),
+  () => {
+    rememberForUndo();
+    db = makeData();
+    fillDefaultCategories();
+    state.accountId = '';
+    finishChange(message);
+  },
+);
+
 /* What each button does. A button with data-a="tab" data-v="rec" calls ACTIONS.tab('rec', button). */
 const ACTIONS = {
   theme: v => {
@@ -326,6 +338,8 @@ const ACTIONS = {
     draft = { ...t, x: String(t.amt), note: t.note || '' };
     recordSheet();
   },
+  upcoming: upcomingSheet,
+  upcomingStop: stopUpcoming,
   add: v => newRecord(v || 'out'),
   quick: v => choosePayee(draft.pay === v ? '' : v),
   ety: v => {
@@ -433,31 +447,20 @@ const ACTIONS = {
   csv: exportCsv,
   xls: exportExcel,
   pdf: exportPdf,
-  dummyLoad: (v, b) => confirmTap(
-    b,
-    T('Tap again to replace everything', 'Ketuk lagi untuk ganti semua'),
-    () => {
-      rememberForUndo();
-      db = sampleData();
-      fillDefaultCategories();
-      state.accountId = '';
-      finishChange(T('Dummy data loaded', 'Data contoh dimuat'));
-    },
-  ),
-  dummyClear: (v, b) => confirmTap(
-    b,
-    T('Tap again to clear', 'Ketuk lagi untuk hapus'),
-    () => {
-      const dummies = clearableDummies();
-      rememberForUndo();
-      Object.keys(dummies).forEach(k => {
-        const ids = new Set(dummies[k].map(x => x.id));
-        db[k] = db[k].filter(x => !ids.has(x.id));
-      });
-      state.accountId = '';
-      finishChange(T('Dummy data cleared', 'Data contoh dihapus'));
-    },
-  ),
+  templateLoad: (v, b) => replaceAllData(b, templateData, T('Template loaded', 'Template dimuat')),
+  dummyLoad: (v, b) => replaceAllData(b, sampleData, T('Dummy data loaded', 'Data contoh dimuat')),
+  security: chooseSecurity,
+  bioAdd: (v, b) => addBiometrics(b),
+  pinChange: changePin,
+  pinKey: pressPinKey,
+  pinBio: () => unlockWithBiometrics(),
+  pinCancel: closePinScreen,
+  pinForgot: showForgotPin,
+  pinBack: () => {
+    pinScreen.forgot = false;
+    drawPinScreen();
+  },
+  pinWipe: wipeForgottenPin,
   wask: confirmWipe,
   csend: sendContact,
   ccopy: copyContact,
@@ -524,4 +527,5 @@ document.addEventListener('keydown', e => {
   } else if (e.key === 'Enter' && !e.target.closest('[data-a]')) saveRecord();
 });
 
+lockApp(); // before the first render, so nothing shows behind the lock
 render();

@@ -1,4 +1,4 @@
-/* Settings pages: categories, payees, preferences, dummy data, about, terms and contact. */
+/* Settings pages: categories, payees, preferences, preset, about, terms and contact. */
 
 const managerTitle = k => k === 'pay' ? T('Payees', 'Merchant') : T('Categories', 'Kategori');
 
@@ -92,20 +92,7 @@ const preferencesPage = () => settingsSubpage(T('Preferences', 'Preferensi'), ht
       </button>
     </div>
   </section>
-  <section class="sec">
-    <div class="gp">
-      <button class="row danger" data-a="wask">
-        <span class="av">${iconSvg('trash')}</span>
-        <span class="t">
-          <b>${T('Wipe data', 'Hapus semua data')}</b>
-          <small style="white-space:normal">
-            ${T('Erase everything on this device', 'Hapus semua yang ada di perangkat ini')}
-          </small>
-        </span>
-        ${iconSvg('r')}
-      </button>
-    </div>
-  </section>
+  ${securitySection()}
 `);
 
 function confirmWipe() {
@@ -150,63 +137,61 @@ document.addEventListener('change', e => {
   if (e.target.id === 'wok') $('#wgo').disabled = !e.target.checked;
 });
 
-const dummyDataPage = () => {
-  const canClear = Object.values(clearableDummies()).some(l => l.length);
+const presetPage = () => {
+  const loadRow = (action, icon, title, text) => html`
+    <button class="row" data-a="${action}">
+      <span class="av">${iconSvg(icon)}</span>
+      <span class="t"><b>${title}</b><small style="white-space:normal">${text}</small></span>
+    </button>
+  `;
 
-  return settingsSubpage(T('Dummy data', 'Data contoh'), html`
+  return settingsSubpage(T('Preset', 'Preset'), html`
     <p class="infobox">
+      <b>${T('Ready to make your own records?', 'Siap mencatat keuanganmu sendiri?')}</b>
       ${
-        canClear
-          ? html`
-              <b>${T('Ready to make your own records?', 'Siap mencatat keuanganmu sendiri?')}</b>
-              ${
-                T(
-                  'Clear the dummy data first. Records you added yourself stay, with the accounts and payees they use. Categories stay too.',
-                  'Hapus dulu data contohnya. Transaksi yang kamu buat sendiri tetap ada, beserta akun dan merchant yang dipakai. Kategori juga tetap ada.',
-                )
-              }
-            `
-          : html`
-              <b>${T('No dummy data here', 'Tidak ada data contoh')}</b>
-              ${
-                T(
-                  'You can start making your own records. To explore first, load made-up accounts, payees and records.',
-                  'Kamu bisa mulai mencatat. Kalau mau coba-coba dulu, isi akun, merchant, dan transaksi contoh.',
-                )
-              }
-            `
+        T(
+          'Load the template for a quick start, or wipe the data to start empty. Loading either one replaces everything here, including your own records.',
+          'Isi template supaya cepat mulai, atau hapus semua data untuk mulai dari kosong. Mengisi template atau data contoh akan mengganti semua data di sini, termasuk catatanmu sendiri.',
+        )
       }
     </p>
     <section class="sec">
       <div class="gp">
         ${
-          canClear
-            ? html`
-                <button class="row danger" data-a="dummyClear">
-                  <span class="av">${iconSvg('trash')}</span>
-                  <span class="t">
-                    <b>${T('Clear dummy data', 'Hapus data contoh')}</b>
-                    <small style="white-space:normal">
-                      ${T('Edited examples are removed too', 'Contoh yang sudah diedit ikut terhapus')}
-                    </small>
-                  </span>
-                </button>
-              `
-            : ''
+          loadRow(
+            'templateLoad',
+            'list',
+            T('Load template', 'Isi template'),
+            T(
+              'Accounts, payees and categories, all at zero with no records',
+              'Akun, merchant, dan kategori, semua nol tanpa transaksi',
+            ),
+          )
         }
-        <button class="row" data-a="dummyLoad">
-          <span class="av">${iconSvg('spin')}</span>
+        ${
+          loadRow(
+            'dummyLoad',
+            'spin',
+            T('Load dummy data', 'Isi data contoh'),
+            T(
+              'The same, plus two years of made-up records to explore',
+              'Sama, ditambah transaksi contoh dua tahun untuk dicoba',
+            ),
+          )
+        }
+      </div>
+    </section>
+    <section class="sec">
+      <div class="gp">
+        <button class="row danger" data-a="wask">
+          <span class="av">${iconSvg('trash')}</span>
           <span class="t">
-            <b>${T('Load dummy data', 'Isi data contoh')}</b>
+            <b>${T('Wipe data', 'Hapus semua data')}</b>
             <small style="white-space:normal">
-              ${
-                T(
-                  'Replaces everything here, including your own records',
-                  'Mengganti semua data di sini, termasuk catatanmu sendiri',
-                )
-              }
+              ${T('Erase everything on this device', 'Hapus semua yang ada di perangkat ini')}
             </small>
           </span>
+          ${iconSvg('r')}
         </button>
       </div>
     </section>
@@ -219,13 +204,13 @@ const termsPage = () => settingsSubpage(
     <div class="hero-p">
       <span aria-hidden="true">🔒</span>
       <h2>
-        ${T('We don’t collect your money records', 'Kami tidak mengumpulkan catatan keuanganmu')}
+        ${T('You keep your own data', 'Datamu, kamu yang pegang')}
       </h2>
       <p>
         ${
           T(
-            'Your records, accounts and balances stay on your device. My MOM doesn’t send them to us or to anyone else.',
-            'Transaksi, akun, dan saldomu tetap di perangkatmu. My MOM tidak mengirimnya ke kami atau siapa pun.',
+            'Everything you record stays on your device. My MOM doesn’t send it to me or to anyone else. That also makes you the one who keeps it safe.',
+            'Semua yang kamu catat tetap di perangkatmu. My MOM tidak mengirimnya ke saya atau siapa pun. Artinya, kamu juga yang menjaganya.',
           )
         }
       </p>
@@ -235,7 +220,7 @@ const termsPage = () => settingsSubpage(
         [
           T('No sign-up', 'Tanpa daftar'),
           T('No ads', 'Tanpa iklan'),
-          T('No tracking by My MOM', 'Tanpa pelacakan dari My MOM'),
+          T('My MOM isn’t tracking you', 'My MOM tidak melacakmu'),
         ]
           .map(x => `<span>${x}</span>`)
           .join('')
@@ -253,8 +238,15 @@ const termsPage = () => settingsSubpage(
         [
           T('Keeping it safe is up to you', 'Keamanannya di tanganmu'),
           T(
-            'Clearing browser data or losing your phone erases your records, and we can’t recover them. Back up regularly. Backup and export files are not encrypted, so keep them somewhere private.',
-            'Kalau data browser dihapus atau HP hilang, catatanmu ikut hilang dan kami tidak bisa memulihkannya. Backup secara rutin. File backup dan export tidak dienkripsi, jadi simpan di tempat yang aman.',
+            'Clearing browser data or losing your phone erases your records, and I can’t recover them. Back up regularly. Backup and export files are not encrypted, so keep them somewhere private.',
+            'Kalau data browser dihapus atau HP hilang, catatanmu ikut hilang dan saya tidak bisa memulihkannya. Backup secara rutin. File backup dan export tidak dienkripsi, jadi simpan di tempat yang aman.',
+          ),
+        ],
+        [
+          T('PIN and biometrics', 'PIN dan biometrik'),
+          T(
+            'You can turn on a PIN or biometrics in Preferences, so not everyone gets to see My MOM. It locks the app but doesn’t encrypt your records. I can’t reset a forgotten PIN. Your device checks your face or fingerprint, and My MOM never sees it.',
+            'Kamu bisa menyalakan PIN atau biometrik di Preferensi, jadi tidak semua orang bisa ketemu My MOM. Aplikasinya terkunci, tapi catatanmu tidak dienkripsi. Saya tidak bisa mengganti PIN yang lupa. Wajah atau sidik jarimu diperiksa oleh perangkat, dan My MOM tidak pernah melihatnya.',
           ),
         ],
         [
@@ -265,10 +257,10 @@ const termsPage = () => settingsSubpage(
           ),
         ],
         [
-          T('If you contact us', 'Kalau kamu menghubungi kami'),
+          T('If you contact me', 'Kalau kamu menghubungi saya'),
           T(
-            'We get the topic, name, email and message you choose to send, and use them to reply and fix problems. Messages go through Basin (usebasin.com), a form service that stores them for us and may see technical details such as your IP address. Your money records are never attached.',
-            'Kami menerima topik, nama, email, dan pesan yang kamu kirim, untuk membalas dan memperbaiki masalah. Pesan dikirim lewat Basin (usebasin.com), layanan formulir yang menyimpannya untuk kami dan mungkin melihat detail teknis seperti alamat IP-mu. Catatan keuanganmu tidak pernah dilampirkan.',
+            'Your message reaches me through a form service, and I only use it to reply and fix things. My MOM won’t tell me anything about your money.',
+            'Pesanmu sampai ke saya lewat layanan formulir, dan hanya saya pakai untuk membalas dan memperbaiki masalah. My MOM tidak akan cerita apa pun soal uangmu.',
           ),
         ],
         [
@@ -296,13 +288,13 @@ const contactPage = () => {
   const busy = state.contactStatus === 'busy';
 
   if (state.contactStatus === 'ok') {
-    return settingsSubpage(T('Contact us', 'Hubungi kami'), html`
+    return settingsSubpage(T('Contact me', 'Hubungi saya'), html`
       <div class="empty" id="cok" role="status" tabindex="-1">
         <b>${T('Message sent', 'Pesan terkirim')}</b>
         ${
           T(
-            'Thank you. If you left an email, we can reply there.',
-            'Terima kasih. Kalau kamu mengisi email, kami bisa membalas ke sana.',
+            'Thank you. If you left an email, I can reply there.',
+            'Terima kasih. Kalau kamu mengisi email, saya bisa membalas ke sana.',
           )
         }
         <button class="btn alt" data-a="sub" data-v="">${T('Back', 'Kembali')}</button>
@@ -310,7 +302,7 @@ const contactPage = () => {
     `);
   }
 
-  return settingsSubpage(T('Contact us', 'Hubungi kami'), html`
+  return settingsSubpage(T('Contact me', 'Hubungi saya'), html`
     <fieldset class="cform" ${busy ? 'disabled' : ''}>
       <span class="lb">${T('What is it about?', 'Tentang apa?')}</span>
       <div class="seg" role="group">
@@ -340,7 +332,7 @@ const contactPage = () => {
         maxlength="80"
         autocomplete="email"
         autocapitalize="none"
-        placeholder="${T('So we can reply', 'Supaya kami bisa membalas')}"
+        placeholder="${T('So I can reply', 'Supaya saya bisa membalas')}"
         value="${esc(state.contactEmail)}">
       <label class="lb" for="cmsg">${T('Message', 'Pesan')}</label>
       <textarea
@@ -350,7 +342,7 @@ const contactPage = () => {
         maxlength="1500"
         placeholder="${
           T(
-            'Tell us what happened or what you wish My MOM did',
+            'Tell me what happened or what you wish My MOM did',
             'Ceritakan yang terjadi atau yang kamu harapkan dari My MOM',
           )
         }">
@@ -366,8 +358,8 @@ const contactPage = () => {
       <p class="hint">
         ${
           T(
-            'Sent through Basin, our form service. Your records are not attached.',
-            'Dikirim lewat Basin, layanan formulir kami. Catatanmu tidak dilampirkan.',
+            'Sent through a form service. Your records are not attached.',
+            'Dikirim lewat layanan formulir. Catatanmu tidak dilampirkan.',
           )
         }
       </p>
@@ -377,8 +369,8 @@ const contactPage = () => {
               <p class="cerr" role="alert">
                 ${
                   T(
-                    'We couldn’t confirm your message was sent. It’s still here, so you can try again or copy it.',
-                    'Kami tidak bisa memastikan pesanmu terkirim. Pesannya masih ada, coba lagi atau salin.',
+                    'Your message may not have been sent. It’s still here, so you can try again or copy it.',
+                    'Pesanmu mungkin belum terkirim. Pesannya masih ada, coba lagi atau salin.',
                   )
                 }
               </p>
@@ -486,49 +478,58 @@ async function copyContact() {
   }
 }
 
-const aboutPage = () => settingsSubpage(T('About us', 'Tentang kami'), html`
-  <div class="tp" style="margin:8px 0 16px">
-    <h3>My MOM</h3>
-    <p>${T('Short for My Money Manager.', 'Singkatan dari My Money Manager.')}</p>
-  </div>
+const aboutPage = () => settingsSubpage(T('About me', 'Tentang saya'), html`
   <div class="hero-p">
-    <h2 style="margin-top:0">bydips</h2>
+    <h2 style="margin-top:0">${T('Meet My MOM', 'Kenalan dengan My MOM')}</h2>
     <p>
       ${
         T(
-          'By Driven Purpose. A founder-led website studio that helps small businesses (UMKM) look professional and trustworthy.',
-          'By Driven Purpose. Studio website yang dipimpin langsung oleh pendirinya, membantu UMKM tampil profesional dan terpercaya.',
+          'Short for My Money Manager. And like any mom, it has one question: where did all the money go?',
+          'Singkatan dari My Money Manager. Dan seperti ibu pada umumnya, pertanyaannya cuma satu: uangnya habis ke mana?',
         )
       }
     </p>
   </div>
-  <section class="tp">
-    <h3>${T('What we do', 'Yang kami kerjakan')}</h3>
-    <div class="chips">
-      ${
-        [
-          T('Websites', 'Website'),
-          T('Company profiles', 'Company profile'),
-          T('Product catalogs', 'Katalog produk'),
-          T('Online shops', 'Toko online'),
-          T('Personal branding', 'Personal branding'),
-          T('Visual design', 'Desain visual'),
-          T('Marketing', 'Marketing'),
-          T('Consulting', 'Konsultasi'),
-        ]
-          .map(x => `<span>${x}</span>`)
-          .join('')
-      }
-    </div>
-  </section>
-  <a class="btn ext" href="https://bydips.com" target="_blank" rel="noopener">
-    ${T('Visit bydips.com', 'Kunjungi bydips.com')}
-  </a>
+  ${
+    [
+      [
+        T('The idea', 'Idenya'),
+        T(
+          'Money rarely disappears all at once. It goes in small bits: a coffee, a ride, a late-night checkout. Write each one down when it happens, and the end of the month holds no surprises.',
+          'Uang jarang habis sekaligus. Perginya sedikit-sedikit: kopi, ojek, checkout tengah malam. Catat saat itu juga, jadi akhir bulan tidak ada kejutan.',
+        ),
+      ],
+      [
+        T('What I care about', 'Yang penting buat saya'),
+        T(
+          'You shouldn’t need an account, a bank login or a wall of ads just to write down a coffee. So My MOM asks for none of that. Open it and start.',
+          'Mencatat segelas kopi seharusnya tidak perlu daftar akun, login bank, atau melewati iklan. Jadi My MOM tidak meminta semua itu. Buka, langsung catat.',
+        ),
+      ],
+      [
+        T('My MOM can keep a secret', 'My MOM bisa jaga rahasia'),
+        T(
+          'What you spend stays between you and your device. I can’t see it, which also means I can’t bring it back if it’s lost. Please back up now and then.',
+          'Pengeluaranmu cukup kamu dan perangkatmu yang tahu. Saya tidak bisa melihatnya, jadi saya juga tidak bisa mengembalikannya kalau hilang. Jangan lupa backup sesekali.',
+        ),
+      ],
+      [
+        T('And me?', 'Kalau saya?'),
+        T(
+          'I run bydips, short for By Driven Purpose, a small studio that makes websites for small businesses.',
+          'Saya menjalankan bydips, singkatan dari By Driven Purpose, studio kecil yang membuat website untuk UMKM.',
+        )
+          + ' <a class="link" href="https://bydips.com" target="_blank" rel="noopener">bydips.com</a>',
+      ],
+    ]
+      .map(([h, t]) => `<section class="tp"><h3>${h}</h3><p>${t}</p></section>`)
+      .join('')
+  }
 `);
 
 const SETTINGS_PAGES = {
   prefs: preferencesPage,
-  dummy: dummyDataPage,
+  preset: presetPage,
   terms: termsPage,
   contact: contactPage,
   about: aboutPage,
@@ -624,23 +625,23 @@ function settingsPage() {
                 'edit',
                 T('Preferences', 'Preferensi'),
                 T(
-                  'Theme, language, privacy on screen, wipe data',
-                  'Tema, bahasa, sembunyikan nominal, hapus data',
+                  'Theme, language, hidden amounts, security',
+                  'Tema, bahasa, sembunyikan nominal, keamanan',
                 ),
                 'prefs',
               )
                 + R(
                   'sub',
                   'spin',
-                  T('Dummy data', 'Data contoh'),
-                  T('Load it to explore, clear it to start', 'Isi untuk mencoba, hapus untuk mulai'),
-                  'dummy',
+                  T('Preset', 'Preset'),
+                  T('Load a template or examples, wipe data', 'Isi template atau contoh, hapus data'),
+                  'preset',
                 )
                 + R(
                   'sub',
                   'heart',
-                  T('About us', 'Tentang kami'),
-                  T('Who makes My MOM', 'Siapa yang membuat My MOM'),
+                  T('About me', 'Tentang saya'),
+                  T('The idea behind My MOM', 'Ide di balik My MOM'),
                   'about',
                 )
                 + R(
@@ -648,15 +649,15 @@ function settingsPage() {
                   'doc',
                   T('Terms & privacy', 'Ketentuan & privasi'),
                   T(
-                    'We don’t collect your money records',
-                    'Kami tidak mengumpulkan catatan keuanganmu',
+                    'You keep your own data',
+                    'Datamu, kamu yang pegang',
                   ),
                   'terms',
                 )
                 + R(
                   'sub',
                   'mail',
-                  T('Contact us', 'Hubungi kami'),
+                  T('Contact me', 'Hubungi saya'),
                   T('Report a bug or share an idea', 'Laporkan masalah atau kirim ide'),
                   'contact',
                 ),

@@ -66,7 +66,7 @@ function installSheet() {
   openSheet(mainSheet, T('Add to home screen', 'Tambah ke layar utama'), html`
     <div class="db">
       <p class="hint">
-        ${T('Open My MOM like an app, with one tap.', 'Buka My MOM seperti aplikasi, cukup sekali ketuk.')}
+        ${T('Keep My MOM one tap away, like an app.', 'My MOM selalu dekat, cukup sekali ketuk.')}
       </p>
       <ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
       ${

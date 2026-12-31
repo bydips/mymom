@@ -389,7 +389,60 @@ function upcomingRecords() {
       if (d > today()) o.push({ t, date: d });
     }
   });
-  return o.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  return o.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/* Icon colours: red for expenses, green for income, blue for transfers. */
+const TYPE_TONES = { out: 'bad', in: 'good', move: 'info' };
+
+const upcomingName = t =>
+  itemName('pay', t.pay)
+    || itemName('cat', t.cat)
+    || (t.type === 'move' ? 'Transfer' : T('Record', 'Catatan'));
+
+const upcomingKind = t =>
+  t.rep ? tr(REPEAT_NAMES[t.rep]).toLowerCase() : T('one time', 'sekali saja');
+
+/* Adds the year when it is not this year, since the list can reach a year ahead. */
+const upcomingDate = date =>
+  shortDate(date) + (date.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + date.slice(0, 4));
+
+function upcomingSheet(id) {
+  const { t, date } = upcomingRecords().find(x => x.t.id === id);
+  const typeName = { out: T('Expense', 'Pengeluaran'), in: T('Income', 'Pemasukan'), move: 'Transfer' };
+
+  openSheet(mainSheet, esc(upcomingName(t)), html`
+    <div class="db">
+      <p class="wl">
+        ${typeName[t.type]}, ${formatRupiah(t.amt)}, ${upcomingDate(date)}, ${upcomingKind(t)}
+      </p>
+      <button class="row danger" data-a="upcomingStop" data-v="${id}">
+        <span class="av">${iconSvg(t.rep ? 'x' : 'trash')}</span>
+        <span class="t">
+          <b>
+            ${t.rep ? T('Stop repeating', 'Berhenti mengulang') : T('Cancel this record', 'Batalkan transaksi ini')}
+          </b>
+          <small style="white-space:normal">
+            ${
+              t.rep
+                ? T('It won’t be added again. Past records stay', 'Tidak akan ditambahkan lagi. Catatan lama tetap ada')
+                : T('Removes it before it happens', 'Dihapus sebelum terjadi')
+            }
+          </small>
+        </span>
+      </button>
+    </div>
+  `);
+}
+
+/* A record already saved with a future date is removed. Otherwise its latest record just stops repeating. */
+function stopUpcoming(id) {
+  const t = findItem('tx', id);
+  rememberForUndo();
+  t.date > today() ? removeItem('tx', id) : putItem('tx', { id, rep: '' });
+  finishChange(
+    t.rep ? T('Stopped repeating', 'Berhenti mengulang') : T('Record cancelled', 'Transaksi dibatalkan'),
+  );
 }
 
 const backToInsights = () => html`
@@ -488,15 +541,12 @@ function insightsPage() {
                   <div class="hls">
                     ${
                       c.map(({ t, date }) => highlightRow(
-                        'rep',
-                        t.type === 'in' ? 'good' : 'info',
-                        esc(
-                          itemName('pay', t.pay)
-                            || itemName('cat', t.cat)
-                            || (t.type === 'move' ? 'Transfer' : T('Record', 'Catatan')),
-                        ),
-                        shortDate(date),
-                        shortAmount(t.amt),
+                        t.rep ? 'rep' : 'cale',
+                        TYPE_TONES[t.type],
+                        esc(upcomingName(t)),
+                        upcomingDate(date) + ', ' + upcomingKind(t),
+                        shortAmount(t.amt) + iconSvg('r'),
+                        `data-a="upcoming" data-v="${t.id}"`,
                       ))
                         .join('')
                     }

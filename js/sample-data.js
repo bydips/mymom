@@ -323,13 +323,21 @@ function sampleData() {
 const isUntouchedSample = o =>
   o.tx.length && ['tx', 'acc', 'cat', 'pay'].every(k => o[k].every(x => !x.dirty));
 
-/* Dummy items have ids such as acc0, pay12 or tx7 (tx7-20260131 when repeated). Yours get random ids. */
-const isDummy = x => /^(acc|pay|tx)\d+(-\d{8})?$/.test(x.id);
+/* The dummy accounts, payees and categories without any figures: no balances, targets or records. */
+function templateData() {
+  const o = sampleData();
+  o.tx.sort(newestFirst);
+  o.pay.forEach(p => {
+    const latest = o.tx.find(t => t.pay === p.id);
+    if (latest) p.def = latest.cat; // the category to suggest when this payee is picked
+  });
+  o.tx = [];
+  o.acc.forEach(a => {
+    a.open = 0;
+    delete a.target;
+  });
+  return o;
+}
 
-/* Dummy records, payees and accounts that can go. Any payee or account used by your own records stays. */
-const clearableDummies = () => {
-  const own = listItems('tx').filter(t => !isDummy(t));
-  const used = new Set(own.flatMap(t => [t.acc, t.to, t.pay]));
-  const unused = k => listItems(k).filter(x => isDummy(x) && !used.has(x.id));
-  return { tx: listItems('tx').filter(isDummy), pay: unused('pay'), acc: unused('acc') };
-};
+/* Dummy records have ids such as tx7 (tx7-20260131 when repeated). Your own get random ids. */
+const isDummyRecord = t => /^tx\d+(-\d{8})?$/.test(t.id);
