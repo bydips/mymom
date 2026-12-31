@@ -1,17 +1,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>POS | Tagline</title>
-  <meta name="description" content="A short, compelling description of this website for search engines (150–160 characters)." />
-  <meta name="robots" content="index, follow" />
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>My MOM | My Money Manager</title>
+  <meta name="description" content="My MOM, short for My Money Manager: a mobile-first personal money tracker with records, accounts and savings pockets, insights and settings. Light and dark themes, English and Indonesian.">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+  <!-- Bottom navigation, filled in by renderNav() in js/app.js -->
+  <nav aria-label="Main"><span id="n1" style="display:contents"></span></nav>
 
-  Hello World
+  <!-- Current page, filled in by render() in js/app.js -->
+  <main id="app"></main>
 
+  <!-- Sheets: d1 is the main one, d2 opens on top of it -->
+  <dialog id="d1" class="sheet"></dialog>
+  <dialog id="d2" class="sheet"></dialog>
+
+  <!-- Short message, such as "Record saved" -->
+  <div id="toast" role="status"></div>
+
+  <!-- The order matters: later files use what earlier ones define, and app.js starts the app -->
+  <script src="js/icons.js"></script>
+  <script src="js/helpers.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/looks.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/records.js"></script>
+  <script src="js/accounts.js"></script>
+  <script src="js/insights.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/manage-accounts.js"></script>
+  <script src="js/detail-sheet.js"></script>
+  <script src="js/record-sheet.js"></script>
+  <script src="js/edit-forms.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
