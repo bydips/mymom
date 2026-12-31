@@ -322,3 +322,14 @@ function sampleData() {
 
 const isUntouchedSample = o =>
   o.tx.length && ['tx', 'acc', 'cat', 'pay'].every(k => o[k].every(x => !x.dirty));
+
+/* Dummy items have ids such as acc0, pay12 or tx7 (tx7-20260131 when repeated). Yours get random ids. */
+const isDummy = x => /^(acc|pay|tx)\d+(-\d{8})?$/.test(x.id);
+
+/* Dummy records, payees and accounts that can go. Any payee or account used by your own records stays. */
+const clearableDummies = () => {
+  const own = listItems('tx').filter(t => !isDummy(t));
+  const used = new Set(own.flatMap(t => [t.acc, t.to, t.pay]));
+  const unused = k => listItems(k).filter(x => isDummy(x) && !used.has(x.id));
+  return { tx: listItems('tx').filter(isDummy), pay: unused('pay'), acc: unused('acc') };
+};

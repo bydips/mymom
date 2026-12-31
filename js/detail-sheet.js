@@ -301,7 +301,7 @@ function detailSheet(k, id) {
               .join('')
           }
         </div>
-        ${recordFeed(l, k === 'acc' ? id : '', 100)}
+        ${recordFeed(l, k === 'acc' ? id : '', FEED_STEP, 'sheet')}
       </div>
     `,
     'tall',

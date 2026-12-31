@@ -72,7 +72,7 @@ function installSheet() {
       ${
         apple
           ? html`
-              <p class="steps-note">
+              <p class="infobox">
                 <b>${T('Already added your own records?', 'Sudah punya catatan sendiri?')}</b>
                 ${
                   T(

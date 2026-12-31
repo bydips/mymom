@@ -154,7 +154,7 @@ function accountsPage() {
 
 function selectCard(id) {
   state.accountId = id;
-  state.listLimit = 100;
+  state.listLimit = FEED_STEP;
   $('#lst').innerHTML = accountFeedHtml();
   scrollTo(0, 0);
   document

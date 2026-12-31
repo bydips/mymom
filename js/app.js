@@ -152,7 +152,7 @@ const showError = m => {
 };
 
 const applyTimeframe = () => {
-  state.listLimit = 100;
+  state.listLimit = FEED_STEP;
   mainSheet.open && mainSheet.close();
   render();
 };
@@ -184,7 +184,7 @@ const ACTIONS = {
     state.cardsOpen = false;
     state.accountId = '';
     state.chart = '';
-    state.listLimit = 100;
+    state.listLimit = FEED_STEP;
     render();
     scrollTo(0, 0);
   },
@@ -198,7 +198,7 @@ const ACTIONS = {
     if (!state.cardsOpen) {
       state.accountId = v;
       state.cardsOpen = true;
-      state.listLimit = 100;
+      state.listLimit = FEED_STEP;
       render();
       scrollTo(0, 0);
       return;
@@ -274,13 +274,9 @@ const ACTIONS = {
   },
   type: v => {
     state.typeFilter = v;
-    state.listLimit = 100;
+    state.listLimit = FEED_STEP;
     render();
     scrollTo(0, 0);
-  },
-  more: () => {
-    state.listLimit += 100;
-    $('#lst').innerHTML = state.tab === 'acc' ? accountFeedHtml() : recordsListHtml();
   },
   clr: v => {
     const i = $('#' + v);
@@ -437,7 +433,7 @@ const ACTIONS = {
   csv: exportCsv,
   xls: exportExcel,
   pdf: exportPdf,
-  smp: (v, b) => confirmTap(
+  dummyLoad: (v, b) => confirmTap(
     b,
     T('Tap again to replace everything', 'Ketuk lagi untuk ganti semua'),
     () => {
@@ -445,7 +441,21 @@ const ACTIONS = {
       db = sampleData();
       fillDefaultCategories();
       state.accountId = '';
-      finishChange(T('Sample data loaded', 'Data contoh dimuat'));
+      finishChange(T('Dummy data loaded', 'Data contoh dimuat'));
+    },
+  ),
+  dummyClear: (v, b) => confirmTap(
+    b,
+    T('Tap again to clear', 'Ketuk lagi untuk hapus'),
+    () => {
+      const dummies = clearableDummies();
+      rememberForUndo();
+      Object.keys(dummies).forEach(k => {
+        const ids = new Set(dummies[k].map(x => x.id));
+        db[k] = db[k].filter(x => !ids.has(x.id));
+      });
+      state.accountId = '';
+      finishChange(T('Dummy data cleared', 'Data contoh dihapus'));
     },
   ),
   wask: confirmWipe,
@@ -493,7 +503,7 @@ document.addEventListener('input', e => {
   if (c) c.hidden = !i.value;
   if (i.id === 'q') {
     state.search = i.value;
-    state.listLimit = 100;
+    state.listLimit = FEED_STEP;
     $('#lst').innerHTML = recordsListHtml();
   }
   if (i.id === 'bq') {

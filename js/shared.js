@@ -86,8 +86,14 @@ function recordRow(t, a) {
   `;
 }
 
-function recordFeed(l, a, lim = 1e9) {
-  if (!l.length) {
+/* ---------- Record list: draws 100 records, then 100 more each time the loader is almost in view ---------- */
+const FEED_STEP = 100;
+
+/* The list on the page and the one in the detail sheet: records, account, daily totals, number shown. */
+const feeds = {};
+
+function recordFeed(records, account, shown = FEED_STEP, place = 'page') {
+  if (!records.length) {
     return html`
       <div class="empty">
         <b>${T('Nothing here for', 'Belum ada transaksi di')} ${esc(currentRange().l)}</b>
@@ -95,47 +101,71 @@ function recordFeed(l, a, lim = 1e9) {
       </div>
     `;
   }
-  let h = '';
-  let last = '';
-  const tot = {};
-  l.forEach(t => tot[t.date] = (tot[t.date] || 0) + signedAmount(t, a));
+  const totals = {};
+  records.forEach(t => totals[t.date] = (totals[t.date] || 0) + signedAmount(t, account));
+  feeds[place] = { records, account, totals, shown };
 
-  l.slice(0, lim)
-    .forEach(t => {
-      if (t.date !== last) {
-        h += html`
-          ${last ? '</div></div>' : ''}
-          <div class="grp">
-            <div class="day">
-              <span>${longDate(t.date)}</span>
-              <span class="${tot[t.date] > 0 ? 'c-in' : tot[t.date] < 0 ? 'c-out' : ''}">
-                ${formatAmount(tot[t.date])}
-              </span>
-            </div>
-            <div class="box">
-        `;
-        last = t.date;
-      }
-      h += recordRow(t, a);
-    });
-  h += '</div></div>';
-
-  return (
-    h
-      + (l.length > lim
-        ? html`
-            <button class="btn" data-a="more">
-              ${
-                T(
-                  'Show ' + Math.min(100, l.length - lim) + ' more',
-                  'Lihat ' + Math.min(100, l.length - lim) + ' lagi',
-                )
-              }
-            </button>
-          `
-        : '')
-  );
+  return feedDays(feeds[place], 0, shown)
+    + (records.length > shown
+      ? html`
+          <div
+            class="loader"
+            data-place="${place}"
+            role="img"
+            aria-label="${T('Loading more records', 'Memuat transaksi lain')}">
+          </div>
+        `
+      : '');
 }
+
+/* Records from one position to another, grouped by day. */
+function feedDays({ records, account, totals }, from, to) {
+  const days = {};
+  records.slice(from, to).forEach(t => (days[t.date] ||= []).push(t));
+
+  return Object.entries(days)
+    .map(([date, list]) => {
+      const total = totals[date];
+      return html`
+        <div class="grp" data-date="${date}">
+          <div class="day">
+            <span>${longDate(date)}</span>
+            <span class="${total > 0 ? 'c-in' : total < 0 ? 'c-out' : ''}">${formatAmount(total)}</span>
+          </div>
+          <div class="box">${list.map(t => recordRow(t, account)).join('')}</div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function loadMoreRecords(loader) {
+  const { place } = loader.dataset;
+  const feed = feeds[place];
+  const from = feed.shown;
+  feed.shown += FEED_STEP;
+  if (place === 'page') state.listLimit = feed.shown;
+
+  const lastDay = loader.previousElementSibling;
+  loader.insertAdjacentHTML('beforebegin', feedDays(feed, from, feed.shown));
+
+  /* a day split between two steps becomes one group again */
+  const firstNew = lastDay.nextElementSibling;
+  if (firstNew.dataset.date === lastDay.dataset.date) {
+    lastDay.querySelector('.box').append(...firstNew.querySelector('.box').children);
+    firstNew.remove();
+  }
+  if (feed.shown >= feed.records.length) loader.remove();
+}
+
+/* "capture" also catches scrolling inside the sheets */
+document.addEventListener(
+  'scroll',
+  () => document.querySelectorAll('.loader').forEach(loader => {
+    if (loader.getBoundingClientRect().top < innerHeight + 200) loadMoreRecords(loader);
+  }),
+  { capture: true, passive: true },
+);
 
 const groupTotals = (l, k) => {
   const o = {};
@@ -170,13 +200,13 @@ const searchBox = (id, v, ph) => html`
 `;
 
 const sampleNote = () =>
-  listItems('tx').some(t => !t.dirty)
+  clearableDummies().tx.length
     ? html`
         <p class="note pad">
           ${
             T(
-              'You are looking at sample data. Clear it any time in Settings.',
-              'Ini data contoh. Bisa dihapus kapan saja di Pengaturan.',
+              'This is dummy data. Ready to make your own records? Clear it in Settings, Dummy data.',
+              'Ini data contoh. Siap mencatat sendiri? Hapus di Pengaturan, Data contoh.',
             )
           }
         </p>

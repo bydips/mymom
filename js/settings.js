@@ -1,4 +1,4 @@
-/* Settings pages: categories, payees, preferences, terms, contact and about. */
+/* Settings pages: categories, payees, preferences, dummy data, about, terms and contact. */
 
 const managerTitle = k => k === 'pay' ? T('Payees', 'Merchant') : T('Categories', 'Kategori');
 
@@ -149,6 +149,69 @@ function confirmWipe() {
 document.addEventListener('change', e => {
   if (e.target.id === 'wok') $('#wgo').disabled = !e.target.checked;
 });
+
+const dummyDataPage = () => {
+  const canClear = Object.values(clearableDummies()).some(l => l.length);
+
+  return settingsSubpage(T('Dummy data', 'Data contoh'), html`
+    <p class="infobox">
+      ${
+        canClear
+          ? html`
+              <b>${T('Ready to make your own records?', 'Siap mencatat keuanganmu sendiri?')}</b>
+              ${
+                T(
+                  'Clear the dummy data first. Records you added yourself stay, with the accounts and payees they use. Categories stay too.',
+                  'Hapus dulu data contohnya. Transaksi yang kamu buat sendiri tetap ada, beserta akun dan merchant yang dipakai. Kategori juga tetap ada.',
+                )
+              }
+            `
+          : html`
+              <b>${T('No dummy data here', 'Tidak ada data contoh')}</b>
+              ${
+                T(
+                  'You can start making your own records. To explore first, load made-up accounts, payees and records.',
+                  'Kamu bisa mulai mencatat. Kalau mau coba-coba dulu, isi akun, merchant, dan transaksi contoh.',
+                )
+              }
+            `
+      }
+    </p>
+    <section class="sec">
+      <div class="gp">
+        ${
+          canClear
+            ? html`
+                <button class="row danger" data-a="dummyClear">
+                  <span class="av">${iconSvg('trash')}</span>
+                  <span class="t">
+                    <b>${T('Clear dummy data', 'Hapus data contoh')}</b>
+                    <small style="white-space:normal">
+                      ${T('Edited examples are removed too', 'Contoh yang sudah diedit ikut terhapus')}
+                    </small>
+                  </span>
+                </button>
+              `
+            : ''
+        }
+        <button class="row" data-a="dummyLoad">
+          <span class="av">${iconSvg('spin')}</span>
+          <span class="t">
+            <b>${T('Load dummy data', 'Isi data contoh')}</b>
+            <small style="white-space:normal">
+              ${
+                T(
+                  'Replaces everything here, including your own records',
+                  'Mengganti semua data di sini, termasuk catatanmu sendiri',
+                )
+              }
+            </small>
+          </span>
+        </button>
+      </div>
+    </section>
+  `);
+};
 
 const termsPage = () => settingsSubpage(
   T('Terms & privacy', 'Ketentuan & privasi'),
@@ -465,6 +528,7 @@ const aboutPage = () => settingsSubpage(T('About us', 'Tentang kami'), html`
 
 const SETTINGS_PAGES = {
   prefs: preferencesPage,
+  dummy: dummyDataPage,
   terms: termsPage,
   contact: contactPage,
   about: aboutPage,
@@ -567,6 +631,20 @@ function settingsPage() {
               )
                 + R(
                   'sub',
+                  'spin',
+                  T('Dummy data', 'Data contoh'),
+                  T('Load it to explore, clear it to start', 'Isi untuk mencoba, hapus untuk mulai'),
+                  'dummy',
+                )
+                + R(
+                  'sub',
+                  'heart',
+                  T('About us', 'Tentang kami'),
+                  T('Who makes My MOM', 'Siapa yang membuat My MOM'),
+                  'about',
+                )
+                + R(
+                  'sub',
                   'doc',
                   T('Terms & privacy', 'Ketentuan & privasi'),
                   T(
@@ -577,23 +655,10 @@ function settingsPage() {
                 )
                 + R(
                   'sub',
-                  'bulb',
+                  'mail',
                   T('Contact us', 'Hubungi kami'),
                   T('Report a bug or share an idea', 'Laporkan masalah atau kirim ide'),
                   'contact',
-                )
-                + R(
-                  'sub',
-                  'heart',
-                  T('About us', 'Tentang kami'),
-                  T('Who makes My MOM', 'Siapa yang membuat My MOM'),
-                  'about',
-                )
-                + R(
-                  'smp',
-                  'spin',
-                  T('Load sample data', 'Isi data contoh'),
-                  T('Replaces what is here now', 'Data saat ini akan diganti'),
                 ),
             )
           }

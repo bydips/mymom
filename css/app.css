@@ -722,6 +722,23 @@ a.btn.ext {
   cursor: default;
 }
 
+/* Spinner at the end of a long list, while more records are added */
+.loader {
+  width: 28px;
+  height: 28px;
+  margin: 28px auto;
+  border: 3px solid var(--deep-soft);
+  border-top-color: var(--deep);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 /* Icon tile. .em shows an emoji on the item's own colour, .mv marks a transfer. */
 .av {
   display: grid;
@@ -2006,7 +2023,8 @@ dialog.page .db {
   font-weight: 700;
 }
 
-.steps-note {
+/* Soft box with a bold first line and an explanation */
+.infobox {
   padding: 12px 16px;
   border-radius: 16px;
   background: var(--soft);
@@ -2014,7 +2032,7 @@ dialog.page .db {
   font-size: 14px;
 }
 
-.steps-note b {
+.infobox b {
   display: block;
   color: var(--ink);
 }
