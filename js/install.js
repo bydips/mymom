@@ -1,0 +1,90 @@
+/* Add to home screen: the shortcut in the page header, and the steps for browsers without an install prompt. */
+
+/* Chrome, Edge and Samsung Internet hand us their install prompt. Safari and Firefox never do. */
+let installPrompt = null;
+
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+});
+
+addEventListener('appinstalled', () => {
+  installPrompt = null;
+  document.querySelectorAll('.install').forEach(b => b.remove());
+  toast(T('Added to your home screen', 'Sudah ada di layar utama'));
+});
+
+/* True when My MOM was opened from the home screen. */
+const isInstalled = () =>
+  matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+/* iPads report themselves as Macs, but only iPads have a touch screen. */
+const isAppleMobile = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+const installButton = () => isInstalled() ? '' : html`
+  <button
+    class="install"
+    data-a="install"
+    aria-label="${T('Install, add to home screen', 'Pasang di layar utama')}">
+    ${iconSvg('phone')}
+    ${T('Install', 'Pasang')}
+  </button>
+`;
+
+async function installApp() {
+  if (!installPrompt) {
+    installSheet();
+    return;
+  }
+  const prompt = installPrompt;
+  installPrompt = null; // the browser lets each prompt be used only once
+  await prompt.prompt();
+}
+
+function installSheet() {
+  const apple = isAppleMobile();
+  const steps = apple
+    ? [
+        T(
+          'Tap the Share button. If you don’t see it, open the ••• menu first.',
+          'Ketuk tombol Bagikan. Kalau tidak terlihat, buka menu ••• dulu.',
+        ),
+        T('Choose “Add to Home Screen”.', 'Pilih “Tambah ke Layar Utama”.'),
+        T('Tap “Add”.', 'Ketuk “Tambah”.'),
+      ]
+    : [
+        T('Open your browser’s menu (⋮ or ☰).', 'Buka menu browser (⋮ atau ☰).'),
+        T(
+          'Choose “Add to Home screen” or “Install app”.',
+          'Pilih “Tambahkan ke layar utama” atau “Instal aplikasi”.',
+        ),
+        T('Confirm to finish.', 'Konfirmasi untuk menyelesaikan.'),
+      ];
+
+  openSheet(mainSheet, T('Add to home screen', 'Tambah ke layar utama'), html`
+    <div class="db">
+      <p class="hint">
+        ${T('Open My MOM like an app, with one tap.', 'Buka My MOM seperti aplikasi, cukup sekali ketuk.')}
+      </p>
+      <ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${
+        apple
+          ? html`
+              <p class="steps-note">
+                <b>${T('Already added your own records?', 'Sudah punya catatan sendiri?')}</b>
+                ${
+                  T(
+                    'On iPhone and iPad, the home screen app keeps its own data. Back up here first, then restore it there from Settings.',
+                    'Di iPhone dan iPad, aplikasi di layar utama menyimpan datanya sendiri. Backup dulu di sini, lalu pulihkan di sana lewat Pengaturan.',
+                  )
+                }
+              </p>
+              <button class="btn alt" data-a="exp">${T('Back up now', 'Backup sekarang')}</button>
+            `
+          : ''
+      }
+    </div>
+  `);
+}

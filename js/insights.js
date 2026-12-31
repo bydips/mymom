@@ -455,7 +455,7 @@ function insightsPage() {
 
   return (
     stickyHeader(html`
-      <div class="pad">${pageHeader(tr('Insights'))}${timeframeBar()}</div>
+      <div class="pad">${pageHeader(tr('Insights'), installButton())}${timeframeBar()}</div>
     `)
       + html`
         <section class="field mini m-worth">

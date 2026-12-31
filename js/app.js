@@ -216,6 +216,7 @@ const ACTIONS = {
   },
   sub: v => {
     state.subpage = v;
+    if (state.contactStatus === 'ok') state.contactStatus = ''; // show a fresh form next time
     state.managerSearch = '';
     state.addingUnder = '';
     render();
@@ -432,6 +433,7 @@ const ACTIONS = {
     render();
     toast(T('Undone', 'Dikembalikan'));
   },
+  install: installApp,
   csv: exportCsv,
   xls: exportExcel,
   pdf: exportPdf,
@@ -449,7 +451,6 @@ const ACTIONS = {
   wask: confirmWipe,
   csend: sendContact,
   ccopy: copyContact,
-  cnew: () => setContactStatus(''),
   ctk: v => {
     state.contactTopic = v;
     document

@@ -43,7 +43,7 @@ const recordsPage = () => html`
   ${
     stickyHeader(html`
       <div class="pad">
-        ${pageHeader(tr('Records'))}
+        ${pageHeader(tr('Records'), installButton())}
         <div class="hc">
           ${timeframeBar()}
           ${

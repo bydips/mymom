@@ -242,7 +242,7 @@ const contactPage = () => {
             'Terima kasih. Kalau kamu mengisi email, kami bisa membalas ke sana.',
           )
         }
-        <button class="btn" data-a="cnew">${T('Write another', 'Tulis lagi')}</button>
+        <button class="btn alt" data-a="sub" data-v="">${T('Back', 'Kembali')}</button>
       </div>
     `);
   }
@@ -492,7 +492,7 @@ function settingsPage() {
 
   return (
     stickyHeader(html`
-      <div class="pad" style="padding-bottom:6px">${pageHeader(tr('Settings'))}</div>
+      <div class="pad" style="padding-bottom:6px">${pageHeader(tr('Settings'), installButton())}</div>
     `)
       + html`
         <div class="pad cols">
