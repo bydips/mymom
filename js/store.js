@@ -88,7 +88,7 @@ const loadDb = () => {
     putDamagedAside(text);
     return emptyDb();
   }
-  return o.v !== 4 && isUntouchedSample(o) ? sampleData() : o;
+  return o.v !== SAMPLE_VERSION && isUntouchedSample(o) ? sampleData() : o;
 };
 
 db = loadDb();

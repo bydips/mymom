@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Backups and exports from My MOM
+my-mom-*.json
+my-mom-*.txt
+my-mom-*.csv
+my-mom-*.xlsx
+my-mom-*.pdf

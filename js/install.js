@@ -72,16 +72,21 @@ function installSheet() {
       ${
         apple
           ? html`
-              <p class="infobox">
-                <b>${T('Already added your own records?', 'Sudah punya catatan sendiri?')}</b>
-                ${
-                  T(
-                    'On iPhone and iPad, the home screen app keeps its own data. Back up here first, then restore it there from Settings.',
-                    'Di iPhone dan iPad, aplikasi di layar utama menyimpan datanya sendiri. Backup dulu di sini, lalu pulihkan di sana lewat Pengaturan.',
-                  )
-                }
-              </p>
-              <button class="btn alt" data-a="exp">${T('Back up now', 'Backup sekarang')}</button>
+              <figure class="steps-picture">
+                <figcaption>
+                  ${
+                    T(
+                      'Where to find it: tap the arrow (1️⃣) to see more, then “Add to Home Screen” (2️⃣).',
+                      'Letaknya di sini: ketuk panah (1️⃣) untuk melihat semua, lalu “Add to Home Screen” (2️⃣).',
+                    )
+                  }
+                </figcaption>
+                <img
+                  src="images/add-to-home-screen.jpg"
+                  width="900"
+                  height="824"
+                  alt="${T('The Share menu on iPhone', 'Menu Bagikan di iPhone')}">
+              </figure>
             `
           : ''
       }

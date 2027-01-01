@@ -208,16 +208,18 @@ function previewBalance() {
       );
 }
 
-document.addEventListener('input', e => {
+/* The icon field holds one character: what you type replaces what was there. */
+['input', 'compositionend', 'focusout'].forEach(n => document.addEventListener(n, e => {
   const t = e.target;
-  if (t.id === 'fem' && t.value) {
-    const g =
-      window.Intl && Intl.Segmenter
-        ? [...new Intl.Segmenter().segment(t.value)].map(x => x.segment)
-        : [...t.value];
-    t.value = g[g.length - 1];
-  }
-});
+  if (t.id !== 'fem' || !t.value) return;
+  const before = t.value.slice(0, t.selectionStart || t.value.length);
+  const g =
+    window.Intl && Intl.Segmenter
+      ? [...new Intl.Segmenter().segment(before)].map(x => x.segment)
+      : [...before];
+  const last = g[g.length - 1];
+  if (t.value !== last) t.value = last;
+}));
 
 document.addEventListener('focusin', e => {
   if (e.target.id === 'fem') e.target.select();
@@ -563,47 +565,91 @@ function repeatSheet() {
   topSheet.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
 }
 
-function payeeForm(id, n) {
-  const p = id && findItem('pay', id);
-  const f = () => saveNamedItem('pay', id, { def: $('#f2').value, ...pickedLook() });
-  if (id) f.del = deleteHandler('pay', id);
+/* Is this payee for expense or income? Its records decide, then its category, then what was picked
+   when it was made. '' when nothing tells. */
+function payeeType(p) {
+  let balance = 0;
+  listItems('tx').forEach(t => {
+    if (t.pay === p.id) balance += t.type === 'in' ? 1 : t.type === 'out' ? -1 : 0;
+  });
+  if (balance) return balance > 0 ? 'in' : 'out';
+  return defaultCategory(p)?.type || p.type || '';
+}
 
-  const og = (t, l) => html`
-    <optgroup label="${l}">
-      ${
-        categoryTree(listItems('cat').filter(c => c.type === t), (a, b) => a.name.localeCompare(
-          b.name,
-        ))
+const payeeCategoryOptions = (type, chosen) => html`
+  <option value="">
+    ${type ? T('Not set', 'Belum diisi') : T('Choose expense or income first', 'Pilih jenisnya dulu')}
+  </option>
+  ${
+    type
+      ? categoryTree(
+          listItems('cat').filter(c => c.type === type),
+          (a, b) => a.name.localeCompare(b.name),
+        )
           .map(({ c, kid }) => html`
-            <option value="${c.id}" ${p && p.def === c.id ? 'selected' : ''}>
+            <option value="${c.id}" ${chosen === c.id ? 'selected' : ''}>
               ${kid ? '└ ' : ''}
               ${esc(c.name)}
             </option>
           `)
           .join('')
-      }
-    </optgroup>
-  `;
+      : ''
+  }
+`;
+
+/* A new payee starts with expense or income. After that it stays fixed, so old records still match. */
+function payeeForm(id, n) {
+  const p = id && findItem('pay', id);
+  const type = p ? payeeType(p) : '';
+
+  const f = () => {
+    const picked = $('[name=payType]:checked')?.value;
+    const name = $('#f1').value.trim();
+    if (name && !picked) return T('Choose expense or income.', 'Pilih pengeluaran atau pemasukan.');
+
+    const same = listItems('pay').find(o =>
+      o.id !== id && o.name.toLowerCase() === name.toLowerCase());
+    if (id && same && ![picked, ''].includes(payeeType(same))) {
+      return picked === 'in'
+        ? T(`${same.name} is already used for expense.`, `${same.name} sudah dipakai untuk pengeluaran.`)
+        : T(`${same.name} is already used for income.`, `${same.name} sudah dipakai untuk pemasukan.`);
+    }
+    return saveNamedItem('pay', id, { type: picked, def: $('#f2').value, ...pickedLook() });
+  };
+  if (id) f.del = deleteHandler('pay', id);
 
   openForm(
     id ? T('Edit payee', 'Edit merchant') : T('New payee', 'Merchant baru'),
-    lookFields(
-      p,
-      categoryLook(p && itemName('cat', p.def) ? findItem('cat', p.def) : null),
-      'Payee',
-      p ? p.name : n || '',
-    )
+    lookFields(p, categoryLook(defaultCategory(p)), 'Payee', p ? p.name : n || '')
       + html`
+        <fieldset class="pay-type" ${type ? 'disabled' : ''}>
+          <legend class="lb">${T('Used for', 'Dipakai untuk')}</legend>
+          ${
+            [['out', 'Expense'], ['in', 'Income']]
+              .map(([v, label]) => html`
+                <label>
+                  <input type="radio" name="payType" value="${v}" ${type === v ? 'checked' : ''}>
+                  ${tr(label)}
+                </label>
+              `)
+              .join('')
+          }
+        </fieldset>
         <label class="lb" for="f2">${T('Category', 'Kategori')}</label>
-        <select class="inp" id="f2">
-          <option value="">${T('Not set', 'Belum diisi')}</option>
-          ${og('out', tr('Expense'))}
-          ${og('in', tr('Income'))}
+        <select class="inp" id="f2" ${type ? '' : 'disabled'}>
+          ${payeeCategoryOptions(type, p?.def)}
         </select>
       `,
     f,
   );
 }
+
+document.addEventListener('change', e => {
+  if (e.target.name !== 'payType') return;
+  $('#f2').disabled = false;
+  $('#f2').innerHTML = payeeCategoryOptions(e.target.value);
+  $('#er').textContent = '';
+});
 
 function categoryForm(id, n, par) {
   const c = id && findItem('cat', id);

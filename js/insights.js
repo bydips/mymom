@@ -374,6 +374,16 @@ const highlightRow = (icon, tone, t, sub, val, act = '') => {
   `;
 };
 
+/* Months from one day to another, where part of a month counts as part: 1 Jan to 15 Apr is 3.5. */
+function monthsBetween(from, to) {
+  const place = (date, extra) => {
+    const d = parseDate(date);
+    const length = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    return d.getFullYear() * 12 + d.getMonth() + (d.getDate() - 1 + extra) / length;
+  };
+  return place(to, 1) - place(from, 0);
+}
+
 function findHighlights() {
   const rg = currentRange();
   const end = rangeEnd(rg);
@@ -476,6 +486,21 @@ function findHighlights() {
       ),
     );
   }
+
+  if (o && days > 31) {
+    const months = monthsBetween(rg.a, end);
+    const n = months.toLocaleString(isIndonesian ? 'id-ID' : 'en-US', { maximumFractionDigits: 1 });
+
+    o2.push(
+      highlightRow(
+        'grid',
+        'info',
+        T('Monthly spending', 'Pengeluaran per bulan'),
+        T(`Average over ${n} ${n === '1' ? 'month' : 'months'}`, `Rata-rata dari ${n} bulan`),
+        shortAmount(o / months),
+      ),
+    );
+  }
   return o2;
 }
 
@@ -507,15 +532,50 @@ const upcomingKind = t =>
 const upcomingDate = date =>
   shortDate(date) + (date.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + date.slice(0, 4));
 
+/* Top of the Coming up and Stopped sheets: who and how much, then a line with an icon for each detail. */
+function scheduledSummary(t, date, when) {
+  const move = t.type === 'move';
+  const category = findItem('cat', t.cat);
+  const payee = findItem('pay', t.pay);
+  const look = payee ? payeeLook(payee) : categoryLook(category);
+  const balance = id => T('Balance ', 'Saldo ') + formatRupiah(accountBalance(findItem('acc', id)));
+
+  const line = (icon, label, value, extra = '') => html`
+    <div>
+      <dt>${iconSvg(icon)}${label}</dt>
+      <dd>${value}${extra ? `<small>${extra}</small>` : ''}</dd>
+    </div>
+  `;
+
+  return html`
+    <div class="plan-top">
+      ${move ? `<span class="av mv">${iconSvg('swap')}</span>` : emojiTile(look)}
+      <b class="plan-name">${esc(upcomingName(t))}</b>
+      <span class="plan-when">${when}</span>
+      <span class="plan-amount c-${t.type}">${formatRupiah(t.amt)}</span>
+    </div>
+    <dl class="plan-facts">
+      ${line('cale', T('Date', 'Tanggal'), longDate(date))}
+      ${line('rep', T('Repeats', 'Berulang'), t.rep ? tr(REPEAT_NAMES[t.rep]) : T('One time', 'Sekali saja'))}
+      ${line('wallet', move ? T('From', 'Dari') : T('Account', 'Akun'), esc(accountName(t.acc)), balance(t.acc))}
+      ${move ? line('arr', T('To', 'Ke'), esc(accountName(t.to)), balance(t.to)) : ''}
+      ${
+        !move && category
+          ? line('tag', T('Category', 'Kategori'), esc(category.name), tr(t.type === 'in' ? 'Income' : 'Expense'))
+          : ''
+      }
+      ${t.note ? line('edit', T('Note', 'Catatan'), esc(t.note)) : ''}
+    </dl>
+  `;
+}
+
 function upcomingSheet(id) {
   const { t, date } = upcomingRecords().find(x => x.t.id === id);
-  const typeName = { out: T('Expense', 'Pengeluaran'), in: T('Income', 'Pemasukan'), move: 'Transfer' };
+  const days = daysBetween(today(), date);
 
-  openSheet(mainSheet, esc(upcomingName(t)), html`
+  openSheet(mainSheet, T('Coming up', 'Akan datang'), html`
     <div class="db">
-      <p class="wl">
-        ${typeName[t.type]}, ${formatRupiah(t.amt)}, ${upcomingDate(date)}, ${upcomingKind(t)}
-      </p>
+      ${scheduledSummary(t, date, days === 1 ? T('Tomorrow', 'Besok') : T(`In ${days} days`, `${days} hari lagi`))}
       <button class="row danger" data-a="upcomingStop" data-v="${id}">
         <span class="av">${iconSvg(t.rep ? 'x' : 'trash')}</span>
         <span class="t">
@@ -726,14 +786,16 @@ function breakdownHtml(ty) {
       ${
         d.tot
           ? html`
-              <div class="dn big-dn">
-                <svg
-                  viewBox="0 0 42 42"
-                  role="img"
-                  aria-label="${T('Share of', 'Porsi')} ${tr(METRIC_NAMES[ty]).toLowerCase()}">
-                  ${d.arcs}
-                </svg>
-                <div><b>${n}</b><small>${w}</small></div>
+              <div class="box share-chart">
+                <div class="dn big-dn">
+                  <svg
+                    viewBox="0 0 42 42"
+                    role="img"
+                    aria-label="${T('Share of', 'Porsi')} ${tr(METRIC_NAMES[ty]).toLowerCase()}">
+                    ${d.arcs}
+                  </svg>
+                  <div><b>${n}</b><small>${w}</small></div>
+                </div>
               </div>
               <div class="hd">
                 <h2>${k === 'pay' ? T('Payees', 'Merchant') : T('Categories', 'Kategori')}</h2>
@@ -743,6 +805,7 @@ function breakdownHtml(ty) {
                   }
                 </button>
               </div>
+              ${k === 'pay' ? '<div class="box">' : ''}
               ${
                 d.by
                   .map((x, i) => {
@@ -786,7 +849,7 @@ function breakdownHtml(ty) {
                         : [];
 
                     return html`
-                      <div class="fam">
+                      <div class="fam${k === 'pay' ? '' : ' box'}">
                         ${line(x, d.name(x), '', 1, d.col(x, i))}
                         ${
                           sub.map((y, j) => line(
@@ -803,6 +866,7 @@ function breakdownHtml(ty) {
                   })
                   .join('')
               }
+              ${k === 'pay' ? '</div>' : ''}
             `
           : html`
               <div class="empty">

@@ -321,10 +321,11 @@ const contactPage = () => {
             .join('')
         }
       </div>
-      <label class="lb" for="cname">${T('Name (optional)', 'Nama (opsional)')}</label>
+      <label class="lb" for="cname">${T('Name', 'Nama')} *</label>
       <input
         class="inp cf-i"
         id="cname"
+        required
         placeholder="${T('What should I call you?', 'Mau dipanggil siapa?')}"
         maxlength="60"
         autocomplete="name"
@@ -340,10 +341,11 @@ const contactPage = () => {
         autocapitalize="none"
         placeholder="${T('So I can reply', 'Supaya saya bisa membalas')}"
         value="${esc(state.contactEmail)}">
-      <label class="lb" for="cmsg">${T('Message', 'Pesan')}</label>
+      <label class="lb" for="cmsg">${T('Message', 'Pesan')} *</label>
       <textarea
         class="inp ta"
         id="cmsg"
+        required
         rows="6"
         maxlength="1500"
         placeholder="${
@@ -425,6 +427,11 @@ async function sendContact() {
   if (state.contactStatus === 'busy') return;
   const m = state.contactMessage.trim();
   const em = state.contactEmail.trim();
+  if (!state.contactName.trim()) {
+    toast(T('Enter your name first', 'Isi namamu dulu'));
+    $('#cname').focus();
+    return;
+  }
   if (!m) {
     toast(T('Write a message first', 'Tulis pesannya dulu'));
     $('#cmsg').focus();
@@ -701,7 +708,7 @@ function payeesByCategory(payees, row) {
 
   const group = (title, list) =>
     list.length
-      ? `<div class="grp"><div class="day">${title}</div>${list.map(p => row(p)).join('')}</div>`
+      ? `<div class="grp"><div class="day">${title}</div><div class="box">${list.map(p => row(p)).join('')}</div></div>`
       : '';
 
   return categories
@@ -886,7 +893,7 @@ function managerListHtml() {
     return h;
   }
   if (state.managerSort === 'cat') return payeesByCategory(l, row);
-  if (state.managerSort === 'n') return l.map(x => row(x)).join('');
+  if (state.managerSort === 'n') return `<div class="box">${l.map(x => row(x)).join('')}</div>`;
   const ls = [...new Set(l.map(firstLetter))];
 
   return (
@@ -901,9 +908,9 @@ function managerListHtml() {
         <div class="${ls.length > 7 ? 'has-az' : ''}">
           ${
             ls.map(c =>
-              `<div class="grp" id="L-${esc(c)}"><div class="day">${esc(c)}</div>`
+              `<div class="grp" id="L-${esc(c)}"><div class="day">${esc(c)}</div><div class="box">`
                 + l.filter(x => firstLetter(x) === c).map(x => row(x)).join('')
-                + '</div>')
+                + '</div></div>')
               .join('')
           }
         </div>

@@ -109,7 +109,7 @@ const recentUse = k => {
 };
 
 const defaultCategory = p => p && itemName('cat', p.def) ? findItem('cat', p.def) : null;
-const fitsDraftType = p => !defaultCategory(p) || defaultCategory(p).type === draft.type;
+const fitsDraftType = p => [draft.type, undefined].includes(defaultCategory(p)?.type || p.type);
 
 function pickPayee() {
   const u = recentUse('pay');
@@ -125,7 +125,8 @@ function pickPayee() {
       g: p.name[0].toUpperCase(),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  openPicker(T('Payee', 'Merchant'), l, choosePayee, n => choosePayee(putItem('pay', { name: n })));
+  openPicker(T('Payee', 'Merchant'), l, choosePayee, n =>
+    choosePayee(putItem('pay', { name: n, type: draft.type })));
 }
 
 /* account used most in the last 10 records for this payee; a tie goes to the latest one */

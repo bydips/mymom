@@ -104,7 +104,7 @@ confirmSheet.addEventListener('close', () => {
 });
 
 const isTouch = () => matchMedia('(pointer:coarse)').matches;
-const TEXT_FIELDS = 'input:not([type=hidden]):not([type=file]):not([type=color]),textarea';
+const TEXT_FIELDS = 'input:not([type=hidden]):not([type=file]):not([type=color]):not([type=radio]),textarea';
 
 document.addEventListener('focusin', e => {
   const t = e.target;

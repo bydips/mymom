@@ -153,9 +153,9 @@ function stoppedSheet(id) {
   const { tx } = stoppedRecords().find(x => x.id === id);
   const date = upcomingDate(tx.date);
 
-  openSheet(mainSheet, esc(upcomingName(tx)), html`
+  openSheet(mainSheet, T('Stopped', 'Berhenti'), html`
     <div class="db">
-      <p class="wl">${formatRupiah(tx.amt)}, ${esc(accountName(tx.acc))}, ${date}, ${upcomingKind(tx)}</p>
+      ${scheduledSummary(tx, tx.date, T('Stopped', 'Berhenti'))}
       <button class="row" data-a="stoppedAdd" data-v="${id}">
         <span class="av">${iconSvg('plus')}</span>
         <span class="t">

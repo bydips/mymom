@@ -394,6 +394,7 @@ function cleanBackup(o) {
     pay: R('pay', x => ({
       name: nn(x),
       def: ref(x.def),
+      ...(x.type === 'in' || x.type === 'out' ? { type: x.type } : {}),
       em: st(x.em, 16),
       col: HEX_COLOR.test(x.col) ? x.col : '',
     })),

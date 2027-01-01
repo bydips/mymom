@@ -2,7 +2,7 @@
    Every push gives all files on the site a new date, so the date shown and the check for something
    newer need no work. Only the number below is changed by hand. */
 
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.4.0';
 
 /* When the page being used was put online. */
 const versionDate = () => new Date(document.lastModified);

@@ -69,6 +69,24 @@ const accountFeedHtml = () => {
   );
 };
 
+/* Fine crossing waves, like the print on a banknote, for the All accounts card. */
+const banknotePattern = () => {
+  const waves = Array.from({ length: 15 }, (_, i) => {
+    const height = 42 - i * 6;
+    const points = Array.from({ length: 58 }, (_, j) => {
+      const x = j * 6;
+      const y = 46 + height * Math.sin(x / 46 + i * .09) * (.55 + x / 760);
+      return x + ' ' + y.toFixed(1);
+    });
+    return `<path d="M${points.join('L')}"/>`;
+  });
+  return html`
+    <svg class="al-pattern" viewBox="0 0 342 92" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      ${waves.join('')}
+    </svg>
+  `;
+};
+
 function accountsPage() {
   const l = listItems('acc').map(a => ({ ...a, b: accountBalance(a) }));
   if (state.accountId && !l.some(a => a.id === state.accountId)) {
@@ -79,15 +97,35 @@ function accountsPage() {
   const add = `<button class="mgb" data-a="mga">${T('Manage', 'Kelola')}</button>`;
 
   if (!state.cardsOpen) {
-    const li = (id, n, k, b) => html`
-      <button
-        class="al${id ? '' : ' all'}" ${id ? `style="${gradientVars(accountColor(id))}"` : ''} data-a="card"
-        data-v="${id}">
-        <span class="av" aria-hidden="true">${id ? ACCOUNT_EMOJI[k] : '💼'}</span>
-        <span class="t"><b>${esc(n)}</b><small>${tr(k)}</small></span>
-        <span class="n">${formatRupiah(b)}</span>
+    const allCard = html`
+      <div class="al-top">
+        <button class="al all" data-a="card" data-v="">
+          ${banknotePattern()}
+          <span class="av" aria-hidden="true">💼</span>
+          <span class="t">
+            <b>${T('All accounts', 'Semua akun')}</b>
+            <span class="total">${formatRupiah(net)}</span>
+          </span>
+          ${iconSvg('r')}
+        </button>
+        <button
+          class="al-eye"
+          data-a="hide"
+          role="switch"
+          aria-checked="${amountsHidden}"
+          aria-label="${T('Hide amounts', 'Sembunyikan nominal')}">
+          ${iconSvg(amountsHidden ? 'eyeoff' : 'eye')}
+        </button>
+      </div>
+    `;
+
+    const card = a => html`
+      <button class="al" style="${gradientVars(accountColor(a.id))}" data-a="card" data-v="${a.id}">
+        <span class="av" aria-hidden="true">${ACCOUNT_EMOJI[a.kind]}</span>
+        <span class="t"><b>${esc(a.name)}</b><small>${tr(a.kind)}</small></span>
+        <span class="n">${formatRupiah(a.b)}</span>
         ${iconSvg('r')}
-        ${pocketBar(id, b)}
+        ${pocketBar(a.id, a.b)}
       </button>
     `;
 
@@ -98,15 +136,8 @@ function accountsPage() {
         + `<div class="pad">${balancesNote()}</div>`
         + html`
           <div class="pad als">
-            ${
-              li(
-                '',
-                T('All accounts', 'Semua akun'),
-                T('Net worth today', 'Total saldo hari ini'),
-                net,
-              )
-            }
-            ${l.map(a => li(a.id, a.name, a.kind, a.b)).join('')}
+            ${allCard}
+            ${l.map(card).join('')}
           </div>
         `
     );
@@ -118,11 +149,22 @@ function accountsPage() {
         id
       }">
       <button data-a="card" data-v="${id}" aria-pressed="${state.accountId === id}">
+        ${id ? '' : banknotePattern()}
         <span class="cn">${esc(n)}</span>
         <small>${tr(k)}</small>
         <b>${formatRupiah(b)}</b>
         ${pocketBar(id, b)}
       </button>
+      ${
+        id
+          ? html`
+              <button class="cd-edit" data-a="eAcc" data-v="${id}" aria-label="Edit ${esc(n)}">
+                ${iconSvg('pen')}
+                Edit
+              </button>
+            `
+          : ''
+      }
     </div>
   `;
 
