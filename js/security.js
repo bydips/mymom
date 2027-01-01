@@ -344,16 +344,20 @@ document.addEventListener('change', e => {
 function wipeForgottenPin() {
   if (!$('#fok')?.checked) return;
 
+  if (practice) endPractice();
+
   /* No undo here, or anyone could use it to get past the lock. The data goes before the lock does. */
   undoCopy = null;
-  db = { acc: [], pay: [], tx: [], cat: [] };
+  db = emptyDb();
   try {
+    removeDamagedCopies();
+    localStorage.removeItem(SAFETY_KEY);
     localStorage.removeItem(STORAGE_KEY);
   } catch (e) {}
   saveDb();
   saveLock(null);
 
-  [topSheet, mainSheet].forEach(d => d.open && d.close());
+  [confirmSheet, topSheet, mainSheet].forEach(d => d.open && d.close());
   draft = null;
   Object.assign(state, {
     tab: 'set',
@@ -376,6 +380,7 @@ function wipeForgottenPin() {
 /* ---------- Biometrics: the device checks the face or finger and only tells us yes or no ---------- */
 let biometricStatus = 'checking'; // then ok, none (nothing set up on this device) or unsupported
 let biometricRequest = null;
+let biometricPrompt = null; // settles once the device's own prompt has closed
 
 const canUsePin = () => !!(window.isSecureContext && crypto.subtle);
 
@@ -417,7 +422,9 @@ async function unlockWithBiometrics(automatic = false) {
   const request = biometricRequest = new AbortController();
 
   try {
-    const answer = await navigator.credentials.get({
+    await biometricPrompt; // iPhone refuses a new prompt while the old one is still closing
+    if (request.signal.aborted || pinScreen !== screen) return;
+    const prompt = navigator.credentials.get({
       signal: request.signal,
       publicKey: {
         challenge: randomBytes(32),
@@ -426,14 +433,19 @@ async function unlockWithBiometrics(automatic = false) {
         timeout: 60000,
       },
     });
+    biometricPrompt = prompt.then(() => {}, () => {});
+    const answer = await prompt;
     const userVerified = new Uint8Array(answer.response.authenticatorData)[32] & 4;
     if (!userVerified) throw new Error('not verified');
     if (pinScreen !== screen) return;
     clearFails();
     unlockApp();
   } catch (e) {
-    if (automatic || request.signal.aborted || pinScreen !== screen || screen.forgot) return;
-    screen.message = T('Not recognised. Try again or use your PIN.', 'Tidak dikenali. Coba lagi atau pakai PIN.');
+    if (request.signal.aborted || pinScreen !== screen || screen.forgot) return;
+    if (automatic && (screen.typed || screen.message)) return; // already using the PIN
+    screen.message = automatic
+      ? T('Tap the face icon, or enter your PIN.', 'Ketuk ikon wajah, atau masukkan PIN.')
+      : T('Not recognised. Try again or use your PIN.', 'Tidak dikenali. Coba lagi atau pakai PIN.');
     drawPinStatus();
   }
 }
@@ -557,8 +569,8 @@ async function addBiometrics(button) {
     button.disabled = false;
     showError(
       T(
-        'Biometrics weren’t added. Try again, or keep using your PIN.',
-        'Biometrik belum ditambahkan. Coba lagi, atau tetap pakai PIN.',
+        'Biometrics weren’t added. On iPhone, turn on Face ID and iCloud Passwords in Settings first. Your PIN still works.',
+        'Biometrik belum ditambahkan. Di iPhone, aktifkan dulu Face ID dan Kata Sandi iCloud di Pengaturan. PIN tetap bisa dipakai.',
       ),
     );
   }

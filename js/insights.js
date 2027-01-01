@@ -1,4 +1,5 @@
-/* Insights page: charts, cash flow, highlights and the category breakdown. */
+/* Insights page: the Report tab (charts, cash flow, highlights, breakdown) and the Coming up tab.
+   The Budget tab is in budget.js. */
 
 let plotPoints = [];
 let chartSummary = null;
@@ -462,7 +463,82 @@ const chartFigure = (h, name) => html`
   <small id="hc">${h.cap}</small>
 `;
 
+const INSIGHTS_TABS = [
+  ['report', 'Report', 'Laporan'],
+  ['upcoming', 'Coming up', 'Akan datang'],
+  ['budget', 'Budget', 'Budget'],
+];
+
+/* Title and tabs, with the timeframe or month bar of the open tab below them. */
+const insightsHeader = (bar = '') => stickyHeader(html`
+  <div class="pad">
+    ${pageHeader(tr('Insights'), installButton())}
+    <div class="seg page-tabs">
+      ${
+        INSIGHTS_TABS
+          .map(([k, en, id]) => html`
+            <button data-a="insightsTab" data-v="${k}" aria-pressed="${state.insightsTab === k}">
+              ${T(en, id)}
+            </button>
+          `)
+          .join('')
+      }
+    </div>
+    ${bar}
+  </div>
+`);
+
 function insightsPage() {
+  if (state.insightsTab === 'upcoming') return insightsHeader() + upcomingTab();
+  if (state.insightsTab === 'budget') {
+    return insightsHeader(budgetCategories().length ? budgetMonthBar() : '') + budgetTab();
+  }
+  return reportTab();
+}
+
+function upcomingTab() {
+  const list = upcomingRecords();
+  const stopped = stoppedSection();
+  if (!list.length && !stopped) {
+    return html`
+      <div class="pad">
+        <div class="empty">
+          <b>${T('Nothing coming up', 'Belum ada yang akan datang')}</b>
+          ${
+            T(
+              'Repeating records and records with a future date show up here.',
+              'Transaksi berulang dan yang bertanggal nanti akan muncul di sini.',
+            )
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  return html`
+    <div class="pad">
+      ${stopped}
+      ${stopped && list.length ? `<div class="hd"><h2>${T('Coming up', 'Akan datang')}</h2></div>` : ''}
+      <div class="hls${stopped ? '' : ' after-tabs'}" ${list.length ? '' : 'hidden'}>
+        ${
+          list
+            .map(({ t, date }) => highlightRow(
+              t.rep ? 'rep' : 'cale',
+              TYPE_TONES[t.type],
+              esc(upcomingName(t)),
+              upcomingDate(date) + ', ' + upcomingKind(t),
+              shortAmount(t.amt) + iconSvg('r'),
+              `data-a="upcoming" data-v="${t.id}"`,
+            ))
+            .join('')
+        }
+      </div>
+    </div>
+  `;
+}
+
+/* Net worth, cash flow and highlights, or one full-page chart when state.chart is set. */
+function reportTab() {
   state.metric = state.chart || 'worth';
   chartSummary = summarise();
   const h = chartSummary;
@@ -488,7 +564,6 @@ function insightsPage() {
     );
   }
   const f = findHighlights();
-  const c = upcomingRecords();
 
   const flowCard = ty => {
     const v = ty === 'in' ? h.i : h.o;
@@ -507,9 +582,7 @@ function insightsPage() {
   };
 
   return (
-    stickyHeader(html`
-      <div class="pad">${pageHeader(tr('Insights'), installButton())}${timeframeBar()}</div>
-    `)
+    insightsHeader(timeframeBar())
       + html`
         <section class="field mini m-worth">
           <div class="pad"><div style="margin-top:14px">${chartFigure(h, name)}</div></div>
@@ -533,26 +606,6 @@ function insightsPage() {
                     }
                   </div>
                 `
-          }
-          ${
-            c.length
-              ? html`
-                  <div class="hd"><h2>${T('Coming up', 'Akan datang')}</h2></div>
-                  <div class="hls">
-                    ${
-                      c.map(({ t, date }) => highlightRow(
-                        t.rep ? 'rep' : 'cale',
-                        TYPE_TONES[t.type],
-                        esc(upcomingName(t)),
-                        upcomingDate(date) + ', ' + upcomingKind(t),
-                        shortAmount(t.amt) + iconSvg('r'),
-                        `data-a="upcoming" data-v="${t.id}"`,
-                      ))
-                        .join('')
-                    }
-                  </div>
-                `
-              : ''
           }
         </div>
       `

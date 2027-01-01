@@ -72,6 +72,7 @@ const recordsPage = () => html`
       </div>
     `)
   }
+  <div class="pad">${damagedNote()}${stoppedNote()}${backupNote()}</div>
   <div class="pad" id="lst">${recordsListHtml()}</div>
   ${sampleNote()}
 `;

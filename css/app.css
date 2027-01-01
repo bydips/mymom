@@ -17,7 +17,8 @@
    14. Manage accounts
    15. Security and lock screen
    16. Dark theme details
-   17. Reduced motion
+   17. Practice
+   18. Reduced motion
 */
 
 /* ======================================================================
@@ -573,6 +574,11 @@ main {
   background: var(--hero-out);
 }
 
+/* Report, Coming up and Budget tabs on Insights */
+.page-tabs {
+  margin-top: 4px;
+}
+
 /* Search box */
 .se {
   display: flex;
@@ -777,6 +783,24 @@ main {
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Expense or Income label before a payee's category */
+.type-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--exp-soft);
+  color: var(--exp);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.type-badge.in {
+  background: var(--inc-soft);
+  color: var(--inc);
 }
 
 /* Category family: a parent row followed by its subcategories */
@@ -1316,6 +1340,29 @@ main {
   opacity: .85;
 }
 
+/* Budget card: amount left, bar, and how much that is per day */
+.budget-card {
+  padding: 18px 0;
+}
+
+.budget-card .pg {
+  display: block;
+  margin: 12px 0 2px;
+}
+
+.budget-row .t small {
+  white-space: normal;
+}
+
+/* Neutral bar, red only when over budget */
+.budget-row .pb i {
+  background: var(--mute);
+}
+
+.budget-row.over .pb i {
+  background: var(--exp);
+}
+
 /* Cash flow cards with a small line chart */
 .cfs {
   display: grid;
@@ -1380,6 +1427,10 @@ main {
   padding: 4px 14px;
   border-radius: 22px;
   background: var(--control);
+}
+
+.hls.after-tabs {
+  margin-top: 8px;
 }
 
 .hlr {
@@ -1851,13 +1902,15 @@ nav .add span {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: max-content;
+  max-width: min(calc(100% - 24px), 480px);
   min-height: 48px;
-  padding: 4px 10px 4px 20px;
-  border-radius: 999px;
+  padding: 6px 10px 6px 20px;
+  border-radius: 26px;
   background: var(--ink);
   color: #fff;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.35;
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, 16px);
@@ -1871,6 +1924,7 @@ nav .add span {
 }
 
 #toast button {
+  flex: none;
   min-height: 44px;
   padding: 0 10px;
   text-decoration: underline;
@@ -1968,6 +2022,36 @@ dialog.page {
   height: 94%;
 }
 
+/* Confirmation: a question, what will happen, then Cancel and a red button */
+.ask {
+  padding: 26px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+}
+
+.ask p {
+  margin: 8px 0 20px;
+  color: var(--mute);
+}
+
+.ask h2,
+.ask p {
+  overflow-wrap: anywhere;
+}
+
+.ask-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ask-buttons .btn:only-child {
+  grid-column: 1 / -1;
+}
+
+.ask-buttons .btn {
+  margin: 0;
+}
+
 /* .dh is the sheet header, .db the scrolling body */
 .dh {
   display: flex;
@@ -2042,6 +2126,24 @@ dialog.page .db {
 .infobox b {
   display: block;
   color: var(--ink);
+}
+
+/* Infobox with something to do: a backup reminder or damaged data */
+.notice {
+  margin-top: 12px;
+  background: var(--deep-soft);
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Accounts page: note about filling in the first balances */
+.balances-note {
+  margin: 4px 0 12px;
 }
 
 /* Two equal columns, and the timeframe options */
@@ -2429,12 +2531,7 @@ dialog:has(.kp) .fl .ch {
   flex: 1;
 }
 
-.sv .svb.no {
-  background: var(--soft);
-  color: var(--ink);
-}
-
-/* Delete. The first tap arms it, the second one deletes. */
+/* Delete */
 .delic {
   display: flex;
   align-items: center;
@@ -2454,13 +2551,6 @@ dialog:has(.kp) .fl .ch {
 .delic svg {
   width: 21px;
   height: 21px;
-}
-
-.delic.armed {
-  flex: 1;
-  background: var(--exp);
-  color: #fff;
-  font-size: 16px;
 }
 
 /* Keypad. The 1px gaps show the background as grid lines. */
@@ -3232,17 +3322,116 @@ html[data-saku="dark"] .hi.warn {
   color: #eeb64a;
 }
 
-html[data-saku="dark"] .delic.armed {
-  color: #1a0608;
-}
-
 html[data-saku="dark"] .row.kid::before,
 html[data-saku="dark"] .row.kid::after {
   border-color: #464d5c;
 }
 
 /* ======================================================================
-   17. Reduced motion
+   17. Practice: everything dark but the part to use, with a bubble pointing at it
+   ====================================================================== */
+
+.practice {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.practice::backdrop {
+  background: none;
+  pointer-events: none;
+}
+
+.practice-dim {
+  position: absolute;
+  inset: 0;
+  /* darker at the top, so Skip is readable over the page title */
+  background:
+    linear-gradient(
+      rgb(8 11 18 / .96) calc(46px + env(safe-area-inset-top, 0px)),
+      rgb(8 11 18 / .72) calc(62px + env(safe-area-inset-top, 0px))
+    );
+}
+
+.practice-bubble {
+  position: absolute;
+  width: max-content;
+  max-width: min(300px, calc(100% - 24px));
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+html[data-saku="dark"] .practice-bubble {
+  background: #2f3646;
+}
+
+/* The arrow */
+.practice-bubble::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: var(--arrow);
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.practice-bubble.above::before {
+  top: auto;
+  bottom: -7px;
+}
+
+.practice-bubble small {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.practice-bubble p {
+  margin: 2px 0 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.practice-end {
+  display: block;
+  min-height: 44px;
+  margin: 0 0 -8px auto;
+  color: var(--deep);
+  font-weight: 700;
+}
+
+/* Quiet, in the top corner */
+.practice-skip {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  min-height: 48px;
+  padding: 0 20px;
+  color: rgb(255 255 255 / .7);
+  font-size: 15px;
+  pointer-events: auto;
+}
+
+/* "Show me how" on the empty records page */
+.practice-offer {
+  display: block;
+  margin: 16px auto 0;
+}
+
+/* ======================================================================
+   18. Reduced motion
    ====================================================================== */
 
 @media (prefers-reduced-motion: reduce) {

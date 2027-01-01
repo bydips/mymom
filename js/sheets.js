@@ -2,6 +2,7 @@
 
 const mainSheet = $('#d1');
 const topSheet = $('#d2');
+const confirmSheet = $('#ask');
 
 function openSheet(d, t, b, c = '', x = '') {
   d.className = 'sheet ' + c;
@@ -37,7 +38,53 @@ mainSheet.addEventListener(
   true,
 );
 
-[mainSheet, topSheet].forEach(d => {
+/* A small pop-up on top of everything: a title, a line of text and buttons. */
+let confirmed = null;
+let popupClosed = null;
+
+function openPopup({ title, text, buttons, run, onClose }) {
+  const openedAt = Date.now();
+  popupClosed = onClose;
+  confirmed = () => {
+    if (Date.now() - openedAt < 350) return; // the second half of a double tap
+    confirmSheet.close();
+    run();
+  };
+  confirmSheet.innerHTML = html`
+    <div class="ask">
+      <h2 id="askTitle">${esc(title)}</h2>
+      <p>${esc(text)}</p>
+      <div class="ask-buttons">${buttons}</div>
+    </div>
+  `;
+  confirmSheet.tabIndex = -1;
+  confirmSheet.showModal();
+  confirmSheet.focus({ preventScroll: true });
+}
+
+const popupButton = (action, look, text) =>
+  `<button class="btn ${look}" data-a="${action}">${text}</button>`;
+
+/* Asks before something is deleted or replaced. Nothing happens unless the red button is pressed. */
+const askFirst = ({ title, text, button, run }) => openPopup({
+  title,
+  text,
+  run,
+  buttons: popupButton('shut', 'alt', T('Cancel', 'Batal')) + popupButton('confirm', 'warnb', button),
+});
+
+/* Says why something can't be done. */
+const tellUser = ({ title, text }) =>
+  openPopup({ title, text, buttons: popupButton('shut', '', T('OK', 'Oke')) });
+
+confirmSheet.addEventListener('close', () => {
+  if (confirmSheet.open) return; // another pop-up opened right away
+  const done = popupClosed;
+  popupClosed = null;
+  done?.();
+});
+
+[mainSheet, topSheet, confirmSheet].forEach(d => {
   let down;
   d.addEventListener('pointerdown', e => down = e.target);
 
@@ -91,6 +138,7 @@ document.addEventListener('keydown', e => {
 let toastTimer;
 
 function toast(t, u) {
+  if (practice) return;
   const e = $('#toast');
   e.innerHTML = html`
     <span style="padding-right:10px">${esc(t)}</span>
@@ -109,4 +157,5 @@ const finishChange = (t, u = true) => {
   render();
   if (mg) manageAccountsSheet();
   toast(ok ? t : T('Change not saved', 'Gagal menyimpan'), u);
+  if (ok) askToKeepData();
 };

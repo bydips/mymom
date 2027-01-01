@@ -146,7 +146,7 @@ function sampleData() {
     ['Marketplace sale', 'Selling', 'Jenius', .6, 15e4, 12e5],
     ['Payroll', 'Salary', 'BCA', 1, 18e6, 18e6, 1],
     ['Client retainer', 'Freelance', 'BCA', 1, 35e5, 35e5, 10],
-    ['Website project', 'Freelance', 'Jago', .55, 25e5, 75e5],
+    ['Freelance project', 'Freelance', 'Jago', .55, 25e5, 75e5],
     ['Bank interest', 'Interest', 'Deposito', 1, 14e4, 19e4, 20],
   ].forEach(p => {
     const pay = mk('pay', { name: p[0] });
@@ -262,6 +262,16 @@ function sampleData() {
   rec(addDays(t0, -9), 'Camera corner', 'Gear', 'New camera', 45e4, { note: 'Spare battery' });
   move(days[19], 18, 118e5, 'Deposito', 'Credit card', 'Pay off Japan flights');
 
+  /* monthly budgets */
+  [
+    ['Food & drink', 35e5],
+    ['Transport', 6e5],
+    ['Bills', 14e5],
+    ['Lifestyle', 25e5],
+    ['Software', 15e5],
+    ['Health', 8e5],
+  ].forEach(([name, bud]) => o.cat.find(c => c.name === name).bud = bud);
+
   /* notes */
   [
     ['Zest Ubud', 'Lunch with client'],
@@ -322,22 +332,6 @@ function sampleData() {
 
 const isUntouchedSample = o =>
   o.tx.length && ['tx', 'acc', 'cat', 'pay'].every(k => o[k].every(x => !x.dirty));
-
-/* The dummy accounts, payees and categories without any figures: no balances, targets or records. */
-function templateData() {
-  const o = sampleData();
-  o.tx.sort(newestFirst);
-  o.pay.forEach(p => {
-    const latest = o.tx.find(t => t.pay === p.id);
-    if (latest) p.def = latest.cat; // the category to suggest when this payee is picked
-  });
-  o.tx = [];
-  o.acc.forEach(a => {
-    a.open = 0;
-    delete a.target;
-  });
-  return o;
-}
 
 /* Dummy records have ids such as tx7 (tx7-20260131 when repeated). Your own get random ids. */
 const isDummyRecord = t => /^tx\d+(-\d{8})?$/.test(t.id);

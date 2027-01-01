@@ -22,7 +22,9 @@ const state = {
   typeFilter: 'all',
   listLimit: 100,
 
-  /* insights */
+  /* insights: insightsTab is report, upcoming or budget. budgetMonth is '' for this month */
+  insightsTab: 'report',
+  budgetMonth: '',
   metric: 'worth',
   breakdownBy: 'cat',
 

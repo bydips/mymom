@@ -48,6 +48,17 @@ const openForm = (t, b, fn) => {
   );
 };
 
+/* The opening balance to save from the account form. What you owe on a credit card is stored as a minus.
+   Pockets ask for the amount saved so far, so their opening balance is worked out from that. */
+function typedStartBalance(a) {
+  const amount = +$('#f3').value.replace(/\D/g, '') || 0;
+  const kind = $('#f2').value;
+  const shown = a ? (kind === 'Pocket' ? accountBalance(a) : a.open) : 0;
+  if (a && kind === a.kind && amount === Math.abs(Math.round(shown))) return a.open; // not changed
+  const signed = kind === 'Credit' || (shown < 0 && kind === a.kind) ? -amount : amount;
+  return a && kind === 'Pocket' ? a.open + signed - shown : signed;
+}
+
 function accountForm(id, pk) {
   const a = id && findItem('acc', id);
   const P2 = pk || a?.kind === 'Pocket';
@@ -55,12 +66,6 @@ function accountForm(id, pk) {
 
   const f = () => {
     const nme = $('#f1').value.trim();
-    const raw = $('#f3').value.trim();
-    const v =
-      ($('#f2').value === 'Credit' || (a && accountBalance(a) < 0 && $('#f2').value === a.kind)
-        ? -1
-        : 1)
-        * (+raw.replace(/\D/g, '') || 0);
     if (!nme) {
       return (
         P2
@@ -77,7 +82,7 @@ function accountForm(id, pk) {
       kind: $('#f2').value,
       col: $('#fcol').value,
       ...(P2 ? { target: tg } : {}),
-      open: id ? a.open + v - accountBalance(a) : v,
+      open: typedStartBalance(a),
     });
     finishChange(P2 ? T('Pocket saved', 'Kantong tersimpan') : T('Account saved', 'Akun tersimpan'));
   };
@@ -120,13 +125,13 @@ function accountForm(id, pk) {
           ))
       + html`
         <label class="lb" for="f3">
-          ${P2 ? T('Saved so far', 'Sudah terkumpul') : T('Balance today', 'Saldo hari ini')}
+          ${P2 ? T('Saved so far', 'Sudah terkumpul') : T('Start balance', 'Saldo awal')}
         </label>
         <div class="bl">
           <span aria-hidden="true">Rp</span>
           <input
             id="f3"
-            value="${a ? formatNumber(accountBalance(a)) : ''}"
+            value="${a && (P2 ? accountBalance(a) : a.open) ? formatNumber(P2 ? accountBalance(a) : a.open) : ''}"
             inputmode="numeric"
             pattern="[0-9.]*"
             autocomplete="off"
@@ -144,7 +149,7 @@ function accountForm(id, pk) {
               }
             </p>
           `
-        : '')
+        : `<p class="hint" id="balanceNow" data-id="${id || ''}"></p>`)
       + html`
         <span class="lb">${T('Card color', 'Warna kartu')}</span>
         <input type="hidden" id="fcol" value="${col}">
@@ -183,9 +188,24 @@ function previewAccount() {
   $('#ape').textContent = ACCOUNT_EMOJI[$('#f2').value];
   $('#apn').textContent = $('#f1').value.trim() || T('Account name', 'Nama akun');
   $('#apk').textContent = tr($('#f2').value);
+  previewBalance();
   topSheet
     .querySelectorAll('.swb.grd')
     .forEach(b => b.setAttribute('aria-pressed', b.dataset.v === c));
+}
+
+/* Under the start balance: what the account holds today with its records added. */
+function previewBalance() {
+  const el = $('#balanceNow');
+  if (!el) return;
+  const a = el.dataset.id && findItem('acc', el.dataset.id);
+  el.textContent = a
+    ? T('Balance today: ', 'Saldo hari ini: ')
+      + formatRupiah(accountBalance({ ...a, open: typedStartBalance(a) }))
+    : T(
+        'What the account held before your first record here.',
+        'Isi akun ini sebelum transaksi pertamamu di sini.',
+      );
 }
 
 document.addEventListener('input', e => {
@@ -277,6 +297,8 @@ function saveNamedItem(k, id, x) {
       const up = parentOf(same);
       const to = up && up.id !== id ? up.id : same.id;
       if (up && up.id === id) putItem('cat', { id: same.id, par: '' });
+      const { bud } = findItem('cat', id);
+      if (bud && !same.bud) putItem('cat', { id: same.id, bud });
       listItems('cat')
         .filter(x => x.par === id && x.id !== same.id)
         .forEach(x => putItem('cat', { id: x.id, par: to }));
@@ -302,27 +324,23 @@ const usageText = (k, id) => {
     .join(T(' and ', ' dan '));
 };
 
-const confirmTap = (el, t, fn) => {
-  if (el.dataset.arm) {
-    fn();
-    return;
-  }
-  el.dataset.arm = 1;
-  const b = el.querySelector('.t b') || el;
-  b.textContent = t;
-};
-
 const deleteHandler = (k, id) => {
   const u = usageText(k, id);
 
   const f = () => {
     if (usageText(k, id)) return;
 
-    confirmTap(
-      $('[data-a=fd]'),
-      T('Tap again to delete', 'Ketuk lagi untuk hapus'),
-      () => {
-        const o = findItem(k, id);
+    const o = findItem(k, id);
+
+    askFirst({
+      title: T(`Delete ${o.name}?`, `Hapus ${o.name}?`),
+      text:
+        k === 'acc'
+          ? T('Its balance won’t count in your net worth anymore.', 'Saldonya tidak dihitung lagi di total saldo.')
+          : T('No records use it, so they all stay the same.', 'Tidak ada transaksi yang memakainya, jadi semuanya tetap sama.')
+            + (o.bud ? T(' Its budget is deleted too.', ' Budget-nya ikut dihapus.') : ''),
+      button: T('Delete', 'Hapus'),
+      run: () => {
         rememberForUndo();
         removeItem(k, id);
         if (k === 'acc') {
@@ -331,7 +349,7 @@ const deleteHandler = (k, id) => {
         }
         finishChange(o.name + T(' deleted', ' dihapus'));
       },
-    );
+    });
   };
 
   f.used = u;

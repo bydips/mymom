@@ -1,10 +1,10 @@
 /* Start here: page rendering, navigation, and what each button does. */
 
 fillDefaultCategories();
-if (addDueRepeats()) saveDb();
+if (runSchedule()) saveDb();
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && addDueRepeats()) {
+  if (!document.hidden && runSchedule()) {
     saveDb();
     render();
   }
@@ -157,17 +157,28 @@ const applyTimeframe = () => {
   render();
 };
 
-const replaceAllData = (button, makeData, message) => confirmTap(
-  button,
-  T('Tap again to replace everything', 'Ketuk lagi untuk ganti semua'),
-  () => {
+/* "then" runs afterwards. */
+const replaceAllData = (title, makeData, message, then) => askFirst({
+  title,
+  text: listItems('tx').length
+    ? T(
+        `This replaces everything here, including your ${formatNumber(listItems('tx').length)} records. Back up first if you want to keep them.`,
+        `Semua data di sini akan diganti, termasuk ${formatNumber(listItems('tx').length)} transaksi. Backup dulu kalau masih mau disimpan.`,
+      )
+    : T(
+        'This replaces the accounts, payees and categories here.',
+        'Akun, merchant, dan kategori di sini akan diganti.',
+      ),
+  button: T('Replace', 'Ganti'),
+  run: () => {
     rememberForUndo();
     db = makeData();
     fillDefaultCategories();
     state.accountId = '';
     finishChange(message);
+    then?.();
   },
-);
+});
 
 /* What each button does. A button with data-a="tab" data-v="rec" calls ACTIONS.tab('rec', button). */
 const ACTIONS = {
@@ -196,6 +207,8 @@ const ACTIONS = {
     state.cardsOpen = false;
     state.accountId = '';
     state.chart = '';
+    state.insightsTab = 'report';
+    state.budgetMonth = '';
     state.listLimit = FEED_STEP;
     render();
     scrollTo(0, 0);
@@ -231,10 +244,16 @@ const ACTIONS = {
     if (state.contactStatus === 'ok') state.contactStatus = ''; // show a fresh form next time
     state.managerSearch = '';
     state.addingUnder = '';
+    // only payees can be sorted by category
+    if (v === 'out' && state.managerSort === 'cat') state.managerSort = 'az';
     render();
     scrollTo(0, 0);
   },
-  exp: () => downloadFile('my-mom-backup-' + today() + '.json', JSON.stringify(db)),
+  exp: backUpEverything,
+  backupLater: remindLater,
+  damagedOptions: damagedSheet,
+  damagedSave: saveDamagedCopies,
+  damagedRemove: confirmRemoveDamaged,
   imp: restoreSheet,
   rst: restoreBackup,
   step: v => {
@@ -338,6 +357,20 @@ const ACTIONS = {
     draft = { ...t, x: String(t.amt), note: t.note || '' };
     recordSheet();
   },
+  insightsTab: v => {
+    state.insightsTab = v;
+    render();
+    scrollTo(0, 0);
+  },
+  budget: budgetForm,
+  budgetStep: v => stepBudgetMonth(+v),
+  stoppedList: () => {
+    ACTIONS.tab('dash');
+    ACTIONS.insightsTab('upcoming');
+  },
+  stopped: stoppedSheet,
+  stoppedAdd: addStopped,
+  stoppedRemove: dropStopped,
   upcoming: upcomingSheet,
   upcomingStop: stopUpcoming,
   add: v => newRecord(v || 'out'),
@@ -405,23 +438,8 @@ const ACTIONS = {
     render();
     scrollTo(0, 0);
   },
-  dtx: (v, b) => {
-    if (b.dataset.arm) {
-      rememberForUndo();
-      removeItem('tx', draft.id);
-      finishChange(T('Record deleted', 'Transaksi dihapus'));
-      return;
-    }
-    b.dataset.arm = 1;
-    b.classList.add('armed');
-    b.textContent = T('Delete', 'Hapus');
-    const c = mainSheet.querySelector('.svb');
-    c.dataset.a = 'dno';
-    c.textContent = T('Cancel', 'Batal');
-    c.disabled = false;
-    c.classList.add('no');
-  },
-  dno: () => disarmDelete(),
+  dtx: confirmDeleteRecord,
+  confirm: () => confirmed(),
   pk: v => {
     const f = picker.on;
     topSheet.close();
@@ -433,6 +451,9 @@ const ACTIONS = {
     topSheet.close();
     f(n);
   },
+  practice: () => startPractice(),
+  practiceSkip: skipPractice,
+  practiceFinish: finishPractice,
   shut: (v, b) => b.closest('dialog').close(),
   undo: () => {
     if (!undoCopy) return;
@@ -447,8 +468,17 @@ const ACTIONS = {
   csv: exportCsv,
   xls: exportExcel,
   pdf: exportPdf,
-  templateLoad: (v, b) => replaceAllData(b, templateData, T('Template loaded', 'Template dimuat')),
-  dummyLoad: (v, b) => replaceAllData(b, sampleData, T('Dummy data loaded', 'Data contoh dimuat')),
+  templateLoad: () => replaceAllData(
+    T('Load the template?', 'Isi dengan template?'),
+    templateData,
+    T('Template loaded', 'Template dimuat'),
+    offerPractice,
+  ),
+  dummyLoad: () => replaceAllData(
+    T('Load the dummy data?', 'Isi dengan data contoh?'),
+    sampleData,
+    T('Dummy data loaded', 'Data contoh dimuat'),
+  ),
   security: chooseSecurity,
   bioAdd: (v, b) => addBiometrics(b),
   pinChange: changePin,
@@ -473,7 +503,8 @@ const ACTIONS = {
   wipe: () => {
     if (!$('#wok')?.checked) return;
     rememberForUndo();
-    db = { acc: [], pay: [], tx: [], cat: [] };
+    db = emptyDb();
+    removeDamagedCopies();
     state.accountId = '';
     finishChange(T('Everything cleared', 'Semua data dihapus'));
   },
@@ -518,7 +549,7 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (!draft || topSheet.open || /INPUT|SELECT/.test(e.target.tagName)) return;
+  if (!draft || topSheet.open || confirmSheet.open || /INPUT|SELECT/.test(e.target.tagName)) return;
   if (/^[\d+\-\/]$/.test(e.key)) {
     e.preventDefault();
     pressKey(e.key);

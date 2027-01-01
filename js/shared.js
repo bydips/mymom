@@ -98,6 +98,11 @@ function recordFeed(records, account, shown = FEED_STEP, place = 'page') {
       <div class="empty">
         <b>${T('Nothing here for', 'Belum ada transaksi di')} ${esc(currentRange().l)}</b>
         ${T('Try another timeframe, or add a record.', 'Ganti periode, atau tambah transaksi.')}
+        ${
+          !listItems('tx').length && !practice && canPractice()
+            ? `<button class="ch practice-offer" data-a="practice">${T('Show me how', 'Tunjukkan caranya')}</button>`
+            : ''
+        }
       </div>
     `;
   }

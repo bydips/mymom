@@ -32,6 +32,22 @@ const pocketBar = (id, b) => {
   `;
 };
 
+/* Shown while every account is still at zero and nothing is recorded. */
+const balancesNote = () =>
+  listItems('acc').length && !listItems('tx').length && listItems('acc').every(a => !a.open)
+    ? html`
+        <div class="infobox notice balances-note">
+          <b>${T('Fill in your balances', 'Isi saldo akunmu')}</b>
+          ${
+            T(
+              'Every account is still at zero. Tap Manage to set a balance, or to delete the accounts you don’t use.',
+              'Semua akun masih nol. Ketuk Kelola untuk mengisi saldo, atau menghapus akun yang tidak kamu pakai.',
+            )
+          }
+        </div>
+      `
+    : '';
+
 const ACCOUNT_ICONS = {
   Bank: 'case',
   'E-wallet': 'phone',
@@ -79,6 +95,7 @@ function accountsPage() {
       stickyHeader(html`
         <div class="pad" style="padding-bottom:6px">${pageHeader(tr('Accounts'), add)}</div>
       `)
+        + `<div class="pad">${balancesNote()}</div>`
         + html`
           <div class="pad als">
             ${

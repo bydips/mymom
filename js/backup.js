@@ -1,5 +1,6 @@
 /* Backup, restore, and export to CSV, Excel and PDF. */
 
+/* Returns false when the browser refused. */
 function downloadFile(name, data) {
   try {
     const a = document.createElement('a');
@@ -8,8 +9,10 @@ function downloadFile(name, data) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast(T('Saved', 'Tersimpan'));
+    return true;
   } catch (e) {
     toast(T('Not saved', 'Gagal menyimpan'));
+    return false;
   }
 }
 
@@ -339,6 +342,36 @@ function cleanBackup(o) {
   const ref = x => id(x) ? x : '';
   const nn = x => st(x.name).trim() || 'Unnamed';
 
+  const record = x => {
+    if (
+      !/^\d{4}-\d\d-\d\d$/.test(x.date)
+        || !['in', 'out', 'move'].includes(x.type)
+        || !(nu(x.amt) > 0)
+    ) {
+      throw 0;
+    }
+
+    return {
+      date: x.date,
+      type: x.type,
+      amt: x.amt,
+      acc: ref(x.acc),
+      to: ref(x.to),
+      cat: ref(x.cat),
+      pay: ref(x.pay),
+      note: st(x.note),
+      rep: Object.hasOwn(REPEAT_NAMES, x.rep) ? x.rep : '',
+      rd: +x.rd || 0,
+      sid: ref(x.sid),
+      ...(x.plan ? { plan: 1 } : {}),
+    };
+  };
+
+  const stopped = (Array.isArray(o.stopped) ? o.stopped : []).map(x => {
+    if (!id(x.id) || !id(x.tx?.id)) throw 0;
+    return { id: x.id, tx: { id: x.tx.id, ...record(x.tx) } };
+  });
+
   return {
     acc: R('acc', x => ({
       name: nn(x),
@@ -356,6 +389,7 @@ function cleanBackup(o) {
       em: st(x.em, 16),
       col: HEX_COLOR.test(x.col) ? x.col : '',
       par: ref(x.par),
+      ...(Number.isFinite(x.bud) && x.bud > 0 ? { bud: x.bud } : {}),
     })),
     pay: R('pay', x => ({
       name: nn(x),
@@ -363,29 +397,8 @@ function cleanBackup(o) {
       em: st(x.em, 16),
       col: HEX_COLOR.test(x.col) ? x.col : '',
     })),
-    tx: R('tx', x => {
-      if (
-        !/^\d{4}-\d\d-\d\d$/.test(x.date)
-          || !['in', 'out', 'move'].includes(x.type)
-          || !(nu(x.amt) > 0)
-      ) {
-        throw 0;
-      }
-
-      return {
-        date: x.date,
-        type: x.type,
-        amt: x.amt,
-        acc: ref(x.acc),
-        to: ref(x.to),
-        cat: ref(x.cat),
-        pay: ref(x.pay),
-        note: st(x.note),
-        rep: Object.hasOwn(REPEAT_NAMES, x.rep) ? x.rep : '',
-        rd: +x.rd || 0,
-        sid: ref(x.sid),
-      };
-    }),
+    tx: R('tx', record),
+    ...(stopped.length ? { stopped } : {}),
   };
 }
 
@@ -426,7 +439,8 @@ async function restoreBackup() {
   rememberForUndo();
   db = o;
   fillDefaultCategories();
-  addDueRepeats();
+  runSchedule();
   state.accountId = '';
+  saveSafety({ at: Date.now() }); // the restored file is the backup
   finishChange(T('Backup restored', 'Data berhasil dipulihkan'));
 }

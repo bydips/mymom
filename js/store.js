@@ -1,4 +1,4 @@
-/* Saved data: read and write it in this browser, repeat records, and work out balances. */
+/* Saved data: read and write it in this browser, repeat dates, and work out balances. */
 
 /* ---------- Store: every record has id, updated and dirty, so a sync queue can read it later ---------- */
 const STORAGE_KEY = 'saku-2';
@@ -6,8 +6,10 @@ let db;
 let undoCopy = null;
 
 const saveDb = () => {
+  if (practice) return true; // pretend data, see practice.js
   let ok = true;
   try {
+    if (savingBlocked) throw 0;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   } catch (e) {
     ok = false;
@@ -72,11 +74,21 @@ const itemName = (k, id) => {
 };
 
 const loadDb = () => {
+  let text = null;
+  let o = null;
   try {
-    const o = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (o && o.tx && o.acc && !(o.v !== 4 && isUntouchedSample(o))) return o;
+    text = localStorage.getItem(STORAGE_KEY);
   } catch (e) {}
-  return sampleData();
+  if (text === null) return sampleData(); // first visit
+
+  try {
+    o = JSON.parse(text);
+  } catch (e) {}
+  if (!isReadableDb(o)) {
+    putDamagedAside(text);
+    return emptyDb();
+  }
+  return o.v !== 4 && isUntouchedSample(o) ? sampleData() : o;
 };
 
 db = loadDb();
@@ -126,29 +138,6 @@ function nextRepeatDate(date, rep, rd) {
     return date < x ? x : date < z ? z : on(m + 1, first);
   }
   return on(m + REPEAT_MONTHS[rep], rd || d.getDate());
-}
-
-function addDueRepeats() {
-  let n = 0;
-
-  db.tx
-    .filter(t => t.rep && !t.gone)
-    .forEach(t => {
-      let cur = t;
-
-      for (let i = 0; i < 400; i++) {
-        const date = nextRepeatDate(cur.date, cur.rep, cur.rd);
-        if (date > today()) break;
-        const sid = cur.sid || cur.id;
-        const id = (sid + '-' + date.replace(/-/g, '')).slice(-64);
-        const old = cur.id;
-        putItem('tx', { ...cur, id, sid, date, gone: 0 });
-        putItem('tx', { id: old, rep: '' });
-        cur = db.tx.find(x => x.id === id);
-        n++;
-      }
-    });
-  return n;
 }
 
 /* ---------- Balances and totals ---------- */

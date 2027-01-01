@@ -114,6 +114,11 @@ function confirmWipe() {
             .map(([k, l]) => `<li><b>${n(k)}</b> ${l}</li>`)
             .join('')
         }
+        ${
+          damagedKeys().length
+            ? `<li>${T('the damaged copy, which Undo can’t bring back', 'data yang rusak, ini tidak bisa dikembalikan')}</li>`
+            : ''
+        }
       </ul>
       <button class="bk" data-a="exp">
         ${iconSvg('cloud')}
@@ -174,8 +179,8 @@ const presetPage = () => {
             'spin',
             T('Load dummy data', 'Isi data contoh'),
             T(
-              'The same, plus two years of made-up records to explore',
-              'Sama, ditambah transaksi contoh dua tahun untuk dicoba',
+              'Sample accounts with two years of made-up records to explore',
+              'Akun contoh dengan transaksi dua tahun untuk dicoba',
             ),
           )
         }
@@ -320,6 +325,7 @@ const contactPage = () => {
       <input
         class="inp cf-i"
         id="cname"
+        placeholder="${T('What should I call you?', 'Mau dipanggil siapa?')}"
         maxlength="60"
         autocomplete="name"
         value="${esc(state.contactName)}">
@@ -484,8 +490,8 @@ const aboutPage = () => settingsSubpage(T('About me', 'Tentang saya'), html`
     <p>
       ${
         T(
-          'Short for My Money Manager. And like any mom, it has one question: where did all the money go?',
-          'Singkatan dari My Money Manager. Dan seperti ibu pada umumnya, pertanyaannya cuma satu: uangnya habis ke mana?',
+          'Short for My Money Manager. Like any mom, it just wants to know one thing: where did the money go?',
+          'Singkatan dari My Money Manager. Seperti ibu pada umumnya, cuma mau tahu satu hal: uangnya ke mana?',
         )
       }
     </p>
@@ -495,31 +501,31 @@ const aboutPage = () => settingsSubpage(T('About me', 'Tentang saya'), html`
       [
         T('The idea', 'Idenya'),
         T(
-          'Money rarely disappears all at once. It goes in small bits: a coffee, a ride, a late-night checkout. Write each one down when it happens, and the end of the month holds no surprises.',
-          'Uang jarang habis sekaligus. Perginya sedikit-sedikit: kopi, ojek, checkout tengah malam. Catat saat itu juga, jadi akhir bulan tidak ada kejutan.',
+          'Mom helps you remember the little things. My MOM does the same with your money: the coffee, the ride, the snack you forgot about.',
+          'Ibu bantu kamu ingat hal-hal kecil. My MOM juga, tapi soal uang: kopi, ojek, jajan yang sudah kamu lupa.',
         ),
       ],
       [
-        T('What I care about', 'Yang penting buat saya'),
+        T('Keep it simple', 'Yang penting simpel'),
         T(
-          'You shouldn’t need an account, a bank login or a wall of ads just to write down a coffee. So My MOM asks for none of that. Open it and start.',
-          'Mencatat segelas kopi seharusnya tidak perlu daftar akun, login bank, atau melewati iklan. Jadi My MOM tidak meminta semua itu. Buka, langsung catat.',
+          'No finance terms to learn, no perfect budget to make first. Write down one thing today and another tomorrow.',
+          'Tidak perlu paham istilah keuangan atau bikin anggaran sempurna dulu. Catat satu hari ini, satu lagi besok.',
         ),
       ],
       [
         T('My MOM can keep a secret', 'My MOM bisa jaga rahasia'),
         T(
-          'What you spend stays between you and your device. I can’t see it, which also means I can’t bring it back if it’s lost. Please back up now and then.',
-          'Pengeluaranmu cukup kamu dan perangkatmu yang tahu. Saya tidak bisa melihatnya, jadi saya juga tidak bisa mengembalikannya kalau hilang. Jangan lupa backup sesekali.',
+          'Your records stay on your device. I can’t see them, so I can’t bring them back if they’re lost either. Back up regularly.',
+          'Catatanmu tersimpan di perangkatmu. Saya tidak bisa melihatnya, jadi tidak bisa mengembalikannya juga kalau hilang. Backup secara rutin, ya.',
         ),
       ],
       [
-        T('And me?', 'Kalau saya?'),
+        T('Hi, Dips here', 'Hai, Dips di sini'),
         T(
-          'I run bydips, short for By Driven Purpose, a small studio that makes websites for small businesses.',
-          'Saya menjalankan bydips, singkatan dari By Driven Purpose, studio kecil yang membuat website untuk UMKM.',
+          'I run a creative studio that turns useful ideas into digital things. See what else I’m working on at',
+          'Saya menjalankan studio kreatif yang mengubah ide berguna jadi produk digital. Lihat karya saya yang lain di',
         )
-          + ' <a class="link" href="https://bydips.com" target="_blank" rel="noopener">bydips.com</a>',
+          + ' <a class="link" href="https://bydips.com" target="_blank" rel="noopener">bydips.com</a>.',
       ],
     ]
       .map(([h, t]) => `<section class="tp"><h3>${h}</h3><p>${t}</p></section>`)
@@ -560,6 +566,7 @@ function settingsPage() {
       <div class="pad" style="padding-bottom:6px">${pageHeader(tr('Settings'), installButton())}</div>
     `)
       + html`
+        <div class="pad">${damagedNote()}</div>
         <div class="pad cols">
           ${
             sec(
@@ -589,7 +596,7 @@ function settingsPage() {
                 'exp',
                 'cloud',
                 T('Back up everything', 'Backup semua'),
-                T('One file with all your records', 'Semua data dalam satu file'),
+                lastBackupText(),
               )
                 + R(
                   'imp',
@@ -637,6 +644,14 @@ function settingsPage() {
                   T('Load a template or examples, wipe data', 'Isi template atau contoh, hapus data'),
                   'preset',
                 )
+                + (canPractice()
+                  ? R(
+                      'practice',
+                      'play',
+                      T('Ask My MOM', 'Tanya My MOM'),
+                      T('My MOM will show you how it’s done', 'Biar My MOM tunjukkan caranya'),
+                    )
+                  : '')
                 + R(
                   'sub',
                   'heart',
@@ -666,6 +681,35 @@ function settingsPage() {
         </div>
       `
   );
+}
+
+/* Small Expense or Income label shown before a payee's category */
+const typeBadge = type => html`
+  <i class="type-badge ${type}">${tr(type === 'in' ? 'Income' : 'Expense')}</i>
+`;
+
+/* Payees under a heading per category: expense first, then income, then the ones without a category */
+function payeesByCategory(payees, row) {
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const categories = ['out', 'in'].flatMap(type =>
+    categoryTree(listItems('cat').filter(c => c.type === type), byName).map(x => x.c));
+
+  const group = (title, list) =>
+    list.length
+      ? `<div class="grp"><div class="day">${title}</div>${list.map(p => row(p)).join('')}</div>`
+      : '';
+
+  return categories
+    .map(c => {
+      const parent = parentOf(c);
+      const title = (parent ? esc(parent.name) + ' › ' : '') + esc(c.name);
+      return group(title, payees.filter(p => p.def === c.id));
+    })
+    .join('')
+    + group(
+      T('No category yet', 'Belum ada kategori'),
+      payees.filter(p => !itemName('cat', p.def)),
+    );
 }
 
 function managerListHtml() {
@@ -715,7 +759,11 @@ function managerListHtml() {
           k === 'pay'
             ? html`
                 <small>
-                  ${esc(itemName('cat', x.def) || T('No category yet', 'Belum ada kategori'))}
+                  ${
+                    itemName('cat', x.def)
+                      ? typeBadge(findItem('cat', x.def).type) + esc(itemName('cat', x.def))
+                      : T('No category yet', 'Belum ada kategori')
+                  }
                 </small>
               `
             : ''
@@ -801,9 +849,8 @@ function managerListHtml() {
     end();
     return h;
   }
-  if (state.managerSort !== 'az' || k !== 'pay') {
-    return l.map(x => row(x)).join('');
-  }
+  if (state.managerSort === 'cat') return payeesByCategory(l, row);
+  if (state.managerSort === 'n') return l.map(x => row(x)).join('');
   const ls = [...new Set(l.map(x => x.name[0].toUpperCase()))];
 
   return (
@@ -874,7 +921,11 @@ const managerPage = () => html`
     </div>
     <div class="fl pad">
       ${
-        [['az', T('A to Z', 'A ke Z')], ['n', T('Most used', 'Sering dipakai')]]
+        [
+          ['az', T('A to Z', 'A ke Z')],
+          ['n', T('Most used', 'Sering dipakai')],
+          ...(state.subpage === 'pay' ? [['cat', T('Category', 'Kategori')]] : []),
+        ]
           .map(([k, n]) => html`
             <button class="ch" data-a="bs" data-v="${k}" aria-pressed="${state.managerSort === k}">
               ${n}

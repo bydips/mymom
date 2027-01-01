@@ -467,21 +467,23 @@ function recordSheet() {
   );
 }
 
-function disarmDelete() {
-  const b = mainSheet.querySelector('.delic.armed');
-  const c = mainSheet.querySelector('.svb');
-  if (!b) return;
-  delete b.dataset.arm;
-  b.classList.remove('armed');
-  b.innerHTML = iconSvg('trash');
-  c.dataset.a = 'save';
-  c.textContent = T('Save', 'Simpan');
-  c.disabled = !draftIsComplete();
-  c.classList.remove('no');
+function confirmDeleteRecord() {
+  const t = findItem('tx', draft.id);
+
+  askFirst({
+    title: T('Delete this record?', 'Hapus transaksi ini?'),
+    text: `${upcomingName(t)}, ${formatRupiah(t.amt)}, ${upcomingDate(t.date)}.`
+      + (t.rep ? T(' It also stops repeating.', ' Pengulangannya juga berhenti.') : ''),
+    button: T('Delete', 'Hapus'),
+    run: () => {
+      rememberForUndo();
+      removeItem('tx', t.id);
+      finishChange(T('Record deleted', 'Transaksi dihapus'));
+    },
+  });
 }
 
 function toggleKeypad(v) {
-  disarmDelete();
   draft.kp = v;
   mainSheet.querySelector('.kp')?.classList.toggle('off', !v);
   if (amountsHidden && mainSheet.querySelector('#am')) {
@@ -517,7 +519,6 @@ function pressKey(k) {
 
 function saveRecord() {
   if (!draft || !draftIsComplete()) return;
-  rememberForUndo();
   const mv = draft.type === 'move';
 
   const o = {
@@ -531,15 +532,22 @@ function saveRecord() {
     note: draft.note.trim(),
   };
   if (draft.id) o.id = draft.id;
+  const was = draft.id && findItem('tx', draft.id);
+  const problem = balanceProblem(o, was);
+  if (problem) {
+    return tellUser({ title: balanceProblemTitle(problem), text: balanceProblemText(o, problem) });
+  }
+  rememberForUndo();
   const n =
     draft.id ? T('Changes saved', 'Perubahan tersimpan') : T('Record saved', 'Transaksi tersimpan');
   if (o.pay && !defaultCategory(findItem('pay', o.pay))) {
     putItem('pay', { id: o.pay, def: o.cat });
   }
-  const was = draft.id && findItem('tx', draft.id);
   o.rep = draft.rep || '';
+  if (o.date > today()) o.plan = 1; // checked again on the day, see runSchedule
+  else if (was && was.plan) o.plan = 0;
   o.rd = o.rep ? (was && was.date === o.date && was.rd) || parseDate(o.date).getDate() : 0;
   putItem('tx', o);
-  addDueRepeats();
+  runSchedule();
   finishChange(n, !!was);
 }
