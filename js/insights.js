@@ -42,13 +42,111 @@ function summarise() {
   return { v, cap, i, o, w: netWorth(now) };
 }
 
+/* Net worth is a balance line. Income and expense show the amount of each day, week or month. */
 function drawPlot() {
+  if (!$('#plot')) return;
+  state.metric === 'worth' ? drawWorthPlot() : drawAmountsPlot();
+}
+
+/* Round steps for the amounts beside the chart, such as 0, 500 rb, 1 jt, 1,5 jt. */
+function axisSteps(max) {
+  const size = 10 ** Math.floor(Math.log10(max / 4 || 1));
+  const step = [1, 2, 2.5, 5, 10].find(k => k * size * 4 >= max) * size;
+  return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => i * step);
+}
+
+function drawAmountsPlot() {
   const s = $('#plot');
-  if (!s) return;
+  const w = s.clientWidth;
+  const h = s.clientHeight;
+  const buckets = chartBuckets(currentRange());
+  const n = buckets.length;
+  const left = amountsHidden ? 28 : 62;
+  const right = 28;
+  const top = 14;
+  const bottom = h - 34;
+  const gap = n > 1 ? (w - left - right) / (n - 1) : 0;
+  plotPoints = buckets.map((b, i) => ({
+    ...b,
+    f: b.a > today(),
+    v: b.a > today() ? 0 : sumOfType(recordsBetween(b.a, b.b > today() ? today() : b.b), state.metric),
+    x: n > 1 ? left + i * gap : (left + w - right) / 2,
+  }));
+  const shown = plotPoints.filter(p => !p.f);
+  const max = Math.max(0, ...shown.map(p => p.v));
+  const steps = max ? axisSteps(max) : [0];
+  const y = v => bottom - (max ? v / steps[steps.length - 1] : 0) * (bottom - top);
+  shown.forEach(p => p.y = y(p.v));
+
+  /* days of one month are labelled 1, 4, 7 ... and the rest 1 Dec, Jan ... */
+  const oneMonth = n > 7 && n < 32 && buckets[0].a.slice(0, 7) === buckets[n - 1].b.slice(0, 7);
+  const labels = buckets.map(b => oneMonth ? String(+b.a.slice(8)) : b.l);
+  const every = Math.ceil((Math.max(...labels.map(l => l.length)) * 7 + 10) / (gap || w));
+  const line = shown.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('');
+  const last = shown[shown.length - 1];
+
+  s.innerHTML = html`
+    <defs>
+      <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="currentColor" stop-opacity=".3"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity=".06"/>
+      </linearGradient>
+    </defs>
+    ${
+      steps
+        .map(v => html`
+          <path class="grid${v ? '' : ' base'}" d="M${left} ${y(v)}H${w - right}"/>
+          ${amountsHidden ? '' : `<text x="${left - 10}" y="${y(v) + 4}" text-anchor="end">${shortAmount(v)}</text>`}
+        `)
+        .join('')
+    }
+    ${
+      labels
+        .map((l, i) => i % every ? '' : `<text x="${plotPoints[i].x}" y="${h - 11}" text-anchor="middle">${l}</text>`)
+        .join('')
+    }
+    ${
+      shown.length > 1
+        ? html`
+            <path d="${line}L${last.x} ${bottom}L${shown[0].x} ${bottom}Z" fill="url(#gl)"/>
+            <path class="line" d="${line}"/>
+          `
+        : ''
+    }
+    ${
+      gap && gap < 6
+        ? ''
+        : shown.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${gap && gap < 9 ? 2.5 : 3}" fill="currentColor"/>`).join('')
+    }
+    <g id="cur">
+      <path id="cl" stroke="currentColor" stroke-width="1" opacity=".5"/>
+      <circle
+        id="cc"
+        r="6"
+        fill="currentColor"
+        stroke="currentColor"
+        stroke-opacity=".28"
+        stroke-width="12"
+        style="display:none"/>
+    </g>
+  `;
+}
+
+/* The day, week or month of one point. */
+function pointName(p) {
+  const end = p.b > today() ? today() : p.b;
+  if (p.a === end) return longDate(p.a);
+  const d = parseDate(p.a);
+  return daysBetween(p.a, p.b) > 6
+    ? monthNames[d.getMonth()] + ' ' + d.getFullYear()
+    : shortDate(p.a) + ' – ' + shortDate(end);
+}
+
+function drawWorthPlot() {
+  const s = $('#plot');
   const w = s.clientWidth;
   const h = s.clientHeight;
   const r = currentRange();
-  const line = state.metric === 'worth';
   const B = chartBuckets(r);
   const pl = 20;
   const pb = 30;
@@ -60,19 +158,19 @@ function drawPlot() {
     x: n > 1 ? pl + i * (w - 2 * pl) / (n - 1) : w / 2,
   }));
   let o = '';
-  const col = { in: 'var(--inc)', out: 'var(--exp)', worth: 'var(--deep)' }[state.metric];
+  const col = 'var(--deep)';
 
   {
     plotPoints
       .filter(p => !p.f)
       .forEach(p => {
         const e = p.b > today() ? today() : p.b;
-        p.v = line ? netWorth(e) : sumOfType(recordsBetween(r.a, e), state.metric);
+        p.v = netWorth(e);
       });
     const q = plotPoints.filter(p => !p.f);
 
     if (q.length) {
-      const w0 = line ? netWorth(addDays(r.a, -1)) : 0;
+      const w0 = netWorth(addDays(r.a, -1));
       let lo = Math.min(w0, ...q.map(p => p.v));
       let hi = Math.max(w0, ...q.map(p => p.v));
       const e = (hi - lo) * .12 || 1;
@@ -167,8 +265,9 @@ function scrubPlot(e) {
   c.setAttribute('cy', p.y);
   $('#hv').innerHTML = bigAmountHtml(p.v);
   $('#hc').textContent =
-    (state.metric === 'worth' ? T('On ', 'Per ') : T('Total up to ', 'Total sampai '))
-      + longDate(p.b > today() ? today() : p.b);
+    state.metric === 'worth'
+      ? T('On ', 'Per ') + longDate(p.b > today() ? today() : p.b)
+      : pointName(p);
 }
 
 const resetPlot = () => {

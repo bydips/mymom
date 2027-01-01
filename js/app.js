@@ -74,6 +74,17 @@ appEl.addEventListener('pointerout', e => {
   if (e.target.closest('#plot') && !e.relatedTarget?.closest?.('#plot')) resetPlot();
 });
 
+appEl.addEventListener('pointerdown', e => {
+  const bar = e.target.closest('.az');
+  if (!bar || e.button) return;
+  bar.setPointerCapture(e.pointerId);
+  slideLetters(e);
+});
+
+appEl.addEventListener('pointermove', e => {
+  if (e.target.matches('.az') && e.target.hasPointerCapture(e.pointerId)) slideLetters(e);
+});
+
 function timeframeSheet() {
   const o = [
     ['week', T('Week', 'Minggu')],
@@ -323,7 +334,7 @@ const ACTIONS = {
     state.managerSort = v;
     render();
   },
-  jump: v => document.getElementById('L-' + v)?.scrollIntoView({ block: 'start' }),
+  jump: jumpToLetter,
   new: (v, b) => (state.subpage === 'pay' ? payeeForm : categoryForm)(
     '',
     b.dataset.n ? state.managerSearch.trim() : '',

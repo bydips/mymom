@@ -25,13 +25,14 @@ function sampleData() {
   [
     ['BCA', 'Bank', 21e6],
     ['Jago', 'Bank', 74e5],
-    ['GoPay', 'E-wallet', 42e4],
+    ['GoPay', 'E-wallet', 8e5],
     ['Cash', 'Cash', 9e5],
     ['Deposito', 'Savings', 45e6],
     ['Credit card', 'Credit', -12e5],
     ['Mandiri', 'Bank', 12e6],
     ['OVO', 'E-wallet', 35e4],
     ['Jenius', 'Savings', 8e6],
+    ['ShopeePay', 'E-wallet', 6e5],
   ].forEach(a => A[a[0]] = mk('acc', { name: a[0], kind: a[1], open: a[2] }));
 
   [
@@ -82,7 +83,7 @@ function sampleData() {
     if (d <= t0) mk('tx', { date: d, note: '', ...x });
   };
 
-  // name, category, account, times per month, min, max, fixed day
+  // name, category, account people usually pay it with, times per month, min, max, fixed day
   [
     ['Kopi Kenangan', 'Coffee', 'GoPay', 5, 18e3, 42e3],
     ['Seniman Coffee', 'Coffee', 'Jago', 2, 45e3, 95e3],
@@ -94,7 +95,7 @@ function sampleData() {
     ['Pepito Market', 'Groceries', 'Jago', 3, 12e4, 46e4],
     ['Superindo', 'Groceries', 'Jago', 2, 9e4, 32e4],
     ['Pasar Badung', 'Groceries', 'Cash', 2, 4e4, 12e4],
-    ['Grab', 'Transport', 'GoPay', 4, 14e3, 58e3],
+    ['Grab Bike', 'Transport', 'OVO', 4, 14e3, 58e3],
     ['Gojek', 'Transport', 'GoPay', 3, 12e3, 44e3],
     ['Pertamina', 'Transport', 'Cash', 3, 3e4, 6e4],
     ['Kos Bulanan', 'Rent', 'BCA', 1, 32e5, 32e5, 2],
@@ -107,8 +108,8 @@ function sampleData() {
     ['Celebrity Fitness', 'Health', 'Credit card', 1, 45e4, 45e4, 5],
     ['Kimia Farma', 'Health', 'Jago', .7, 35e3, 18e4],
     ['Uniqlo', 'Shopping', 'Credit card', .5, 199e3, 79e4],
-    ['Tokopedia', 'Shopping', 'Jago', 1.6, 55e3, 64e4],
-    ['Shopee', 'Shopping', 'Jago', 1.2, 3e4, 28e4],
+    ['Tokopedia', 'Shopping', 'GoPay', 1.6, 55e3, 64e4],
+    ['Shopee', 'Shopping', 'ShopeePay', 1.2, 3e4, 28e4],
     ['Periplus', 'Learning', 'Credit card', .5, 12e4, 34e4],
     ['Domestika', 'Learning', 'Credit card', .3, 149e3, 299e3],
     ['Florist Ubud', 'Gifts', 'Cash', .3, 15e4, 35e4],
@@ -126,12 +127,12 @@ function sampleData() {
     ['Warung Makan Teges', 'Eating out', 'Cash', 1.5, 4e4, 11e4],
     ['Zest Ubud', 'Eating out', 'Mandiri', .8, 12e4, 32e4],
     ['Clear Cafe', 'Eating out', 'Mandiri', .6, 15e4, 36e4],
-    ['ShopeeFood', 'Eating out', 'OVO', 2, 38e3, 95e3],
+    ['ShopeeFood', 'Eating out', 'ShopeePay', 2, 38e3, 95e3],
     ['Bintang Supermarket', 'Groceries', 'Mandiri', 1.5, 11e4, 38e4],
     ['Alfamart', 'Groceries', 'OVO', 3, 18e3, 85e3],
     ['Indomaret', 'Groceries', 'GoPay', 2, 15e3, 9e4],
     ['Parkir', 'Transport', 'Cash', 4, 2e3, 1e4],
-    ['Bluebird', 'Transport', 'Mandiri', .7, 6e4, 18e4],
+    ['Bluebird', 'Transport', 'GoPay', .7, 6e4, 18e4],
     ['Bali Laundry', 'Laundry', 'Cash', 3, 3e4, 8e4],
     ['Barber Ubud', 'Personal care', 'Cash', 1, 6e4, 12e4],
     ['Guardian', 'Personal care', 'OVO', .8, 45e3, 21e4],
@@ -168,10 +169,11 @@ function sampleData() {
 
   days.forEach(m => [
     [3, 8e5, 'BCA', 'GoPay', 'Top up'],
-    [16, 3e5, 'BCA', 'GoPay', 'Top up'],
+    [16, 8e5, 'BCA', 'GoPay', 'Top up'],
+    [5, 4e5, 'BCA', 'ShopeePay', 'Top up'],
     [4, 5e5, 'BCA', 'Cash', 'ATM'],
     [13, 6e5, 'BCA', 'Cash', 'ATM'],
-    [7, 18e5, 'BCA', 'Jago', 'Spending money'],
+    [7, 12e5, 'BCA', 'Jago', 'Spending money'],
     [15, 3e6, 'BCA', 'Deposito', 'Monthly saving'],
     [18, 37e5, 'BCA', 'Credit card', 'Card payment'],
     [2, 35e5, 'BCA', 'Mandiri', 'Household budget'],

@@ -939,28 +939,62 @@ main {
   color: #fff;
 }
 
-/* A to Z index beside the payee list */
+/* A to Z bar beside the payee list. It fills the height between the header and the menu.
+   Each letter is small, but its touch area is 44px wide and the finger can slide. */
 .az {
   position: fixed;
-  right: max(2px, calc(50% - 298px));
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  top: calc(var(--fh, 0px) + 4px);
+  right: max(0px, calc(50% - 300px));
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   z-index: 3;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   touch-action: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .az button {
-  width: 26px;
-  height: 19px;
+  position: relative;
+  flex: 0 1 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 44px;
+  min-height: 0;
+  padding: 0 10px 0 0;
   color: var(--deep);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  text-align: center;
+  line-height: 1;
+  pointer-events: auto;
+}
+
+/* The chosen letter, shown beside the finger */
+.az .on::before {
+  content: attr(data-v);
+  position: absolute;
+  top: 50%;
+  right: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
+  border-radius: 999px;
+  background: var(--deep-soft);
+  font-size: 16px;
 }
 
 .has-az {
-  padding-right: 24px;
+  padding-right: 32px;
+}
+
+.grp.here .day {
+  color: var(--deep);
 }
 
 /* ======================================================================
@@ -1338,6 +1372,31 @@ main {
   font-size: 12px;
   fill: currentColor;
   opacity: .85;
+}
+
+/* Income and expense: taller, with a line for each amount beside the chart */
+.m-in #plot,
+.m-out #plot {
+  height: 220px;
+}
+
+#plot .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+#plot .grid {
+  stroke: currentColor;
+  stroke-dasharray: 3 4;
+  opacity: .28;
+}
+
+#plot .base {
+  stroke-dasharray: none;
+  opacity: .45;
 }
 
 /* Budget card: amount left, bar, and how much that is per day */

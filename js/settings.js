@@ -717,6 +717,37 @@ function payeesByCategory(payees, row) {
     );
 }
 
+/* The spread keeps an emoji at the start of a name in one piece. */
+const firstLetter = x => [...x.name][0].toUpperCase();
+
+/* ---------- A to Z bar beside the payees: tap a letter, or slide along the bar ---------- */
+let letterTimer;
+
+function jumpToLetter(letter) {
+  const group = document.getElementById('L-' + letter);
+  const button = document.querySelector(`.az [data-v="${CSS.escape(letter)}"]`);
+  if (!group || !button) return;
+  clearLetter();
+  group.scrollIntoView({ block: 'start' });
+  group.classList.add('here');
+  button.classList.add('on');
+  letterTimer = setTimeout(clearLetter, 900);
+}
+
+function clearLetter() {
+  clearTimeout(letterTimer);
+  document.querySelectorAll('.grp.here, .az .on').forEach(x => x.classList.remove('here', 'on'));
+}
+
+function slideLetters(e) {
+  const bar = $('.az');
+  const letters = [...bar.children];
+  const from = letters[0].getBoundingClientRect().top;
+  const step = letters[0].offsetHeight;
+  const i = Math.max(0, Math.min(letters.length - 1, Math.floor((e.clientY - from) / step)));
+  if (!letters[i].classList.contains('on')) jumpToLetter(letters[i].dataset.v);
+}
+
 function managerListHtml() {
   const q = state.managerSearch.trim().toLowerCase();
   const n = {};
@@ -856,7 +887,7 @@ function managerListHtml() {
   }
   if (state.managerSort === 'cat') return payeesByCategory(l, row);
   if (state.managerSort === 'n') return l.map(x => row(x)).join('');
-  const ls = [...new Set(l.map(x => x.name[0].toUpperCase()))];
+  const ls = [...new Set(l.map(firstLetter))];
 
   return (
     (ls.length > 7
@@ -871,7 +902,7 @@ function managerListHtml() {
           ${
             ls.map(c =>
               `<div class="grp" id="L-${esc(c)}"><div class="day">${esc(c)}</div>`
-                + l.filter(x => x.name[0].toUpperCase() === c).map(x => row(x)).join('')
+                + l.filter(x => firstLetter(x) === c).map(x => row(x)).join('')
                 + '</div>')
               .join('')
           }
