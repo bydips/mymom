@@ -455,6 +455,7 @@ const ACTIONS = {
     topSheet.close();
     f(n);
   },
+  refresh: refreshApp,
   practice: () => startPractice(),
   practiceSkip: skipPractice,
   practiceFinish: finishPractice,
@@ -562,5 +563,6 @@ document.addEventListener('keydown', e => {
   } else if (e.key === 'Enter' && !e.target.closest('[data-a]')) saveRecord();
 });
 
+afterRefresh();
 lockApp(); // before the first render, so nothing shows behind the lock
 render();

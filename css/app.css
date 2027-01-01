@@ -2146,6 +2146,34 @@ dialog.page .db {
   margin: 4px 0 12px;
 }
 
+/* Settings: Refresh and the version, at the bottom */
+.refresh.newer .av {
+  background: var(--deep);
+  color: var(--card);
+}
+
+.refresh.newer small {
+  color: var(--deep);
+  font-weight: 600;
+}
+
+.refresh.busy .av svg {
+  animation: refresh-turn .9s linear infinite;
+}
+
+@keyframes refresh-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.version {
+  padding: 18px 0 4px;
+  color: var(--mute);
+  font-size: 13px;
+  text-align: center;
+}
+
 /* Two equal columns, and the timeframe options */
 .two,
 .opt {

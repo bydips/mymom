@@ -544,6 +544,7 @@ const SETTINGS_PAGES = {
 function settingsPage() {
   if (SETTINGS_PAGES[state.subpage]) return SETTINGS_PAGES[state.subpage]();
   if (state.subpage) return managerPage();
+  checkForUpdate();
 
   const R = (a, ico, t, s, v = '', q = '') => html`
     <button class="row" data-a="${a}" data-v="${v}">
@@ -678,6 +679,10 @@ function settingsPage() {
                 ),
             )
           }
+        </div>
+        <div class="pad">
+          <section class="sec"><div class="gp">${refreshRow()}</div></section>
+          ${versionLine()}
         </div>
       `
   );
