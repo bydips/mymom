@@ -1173,8 +1173,48 @@ main {
   mask-image: linear-gradient(90deg, transparent 22%, #000 85%);
 }
 
+/* The count sits next to the name, or under it when there is no room */
+.al-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+
+.al-name small {
+  max-width: 100%;
+  margin-top: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Keeps the text clear of the eye */
+.al.all .t {
+  min-width: 0;
+  margin-right: 30px;
+}
+
+@media (max-width: 350px) {
+  .al.all {
+    gap: 10px;
+  }
+
+  .al.all .av {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    font-size: 20px;
+  }
+
+  .al-name small {
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+}
+
 .al.all .total {
-  margin-top: 2px;
+  margin-top: 3px;
   color: #d7def0;
   font-size: 13px;
 }
@@ -2374,6 +2414,55 @@ dialog.page .db {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
+}
+
+/* Records page, first-timers only: two ways to start */
+.start-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.start-choices button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  gap: 2px 5px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--card);
+  text-align: left;
+}
+
+.start-choices svg.i {
+  width: 16px;
+  height: 16px;
+  color: var(--deep);
+}
+
+.start-choices b {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .start-choices svg.i {
+    display: none;
+  }
+
+  .start-choices b {
+    grid-column: 1 / -1;
+  }
+}
+
+.start-choices small {
+  grid-column: 1 / -1;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 /* Accounts page: note about filling in the first balances */

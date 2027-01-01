@@ -87,6 +87,16 @@ const banknotePattern = () => {
   `;
 };
 
+/* "12 accounts • 4 pockets"; a part with nothing in it is left out. */
+const accountCount = list => {
+  const pockets = list.filter(a => a.kind === 'Pocket').length;
+  const accounts = list.length - pockets;
+  return [
+    accounts && T(`${accounts} account${accounts > 1 ? 's' : ''}`, `${accounts} akun`),
+    pockets && T(`${pockets} pocket${pockets > 1 ? 's' : ''}`, `${pockets} kantong`),
+  ].filter(Boolean).join(' • ');
+};
+
 function accountsPage() {
   const l = listItems('acc').map(a => ({ ...a, b: accountBalance(a) }));
   if (state.accountId && !l.some(a => a.id === state.accountId)) {
@@ -103,7 +113,10 @@ function accountsPage() {
           ${banknotePattern()}
           <span class="av" aria-hidden="true">💼</span>
           <span class="t">
-            <b>${T('All accounts', 'Semua akun')}</b>
+            <span class="al-name">
+              <b>${T('All accounts', 'Semua akun')}</b>
+              <small>${accountCount(l)}</small>
+            </span>
             <span class="total">${formatRupiah(net)}</span>
           </span>
           ${iconSvg('r')}

@@ -171,7 +171,12 @@ const applyTimeframe = () => {
 /* "then" runs afterwards. */
 const replaceAllData = (title, makeData, message, then) => askFirst({
   title,
-  text: listItems('tx').length
+  text: listItems('tx').length && !ownRecords().length
+    ? T(
+        'The dummy records will be replaced, along with any accounts, payees or categories you added or changed.',
+        'Data contoh akan diganti, termasuk akun, merchant, atau kategori yang sudah kamu tambah atau ubah.',
+      )
+    : listItems('tx').length
     ? T(
         `This replaces everything here, including your ${formatNumber(listItems('tx').length)} records. Back up first if you want to keep them.`,
         `Semua data di sini akan diganti, termasuk ${formatNumber(listItems('tx').length)} transaksi. Backup dulu kalau masih mau disimpan.`,
@@ -460,6 +465,7 @@ const ACTIONS = {
     topSheet.close();
     f(v);
   },
+  pkf: () => $('#pq').focus(),
   pkn: () => {
     const f = picker.mk;
     const n = $('#pq').value.trim();

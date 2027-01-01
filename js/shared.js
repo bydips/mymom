@@ -204,18 +204,53 @@ const searchBox = (id, v, ph) => html`
   </label>
 `;
 
-const sampleNote = () =>
-  listItems('tx').some(isDummyRecord)
-    ? html`
-        <p class="note pad">
-          ${
-            T(
-              'This is dummy data. Ready to make your own records? Go to Settings, Preset.',
-              'Ini data contoh. Siap mencatat sendiri? Buka Pengaturan, Preset.',
+/* Shown while there are dummy records: two ways to start with your own. */
+const startBanner = () => {
+  if (!listItems('tx').some(isDummyRecord)) return '';
+  const own = ownRecords().length;
+
+  const choice = (action, icon, title, text) => html`
+    <button data-a="${action}">
+      ${iconSvg(icon)}
+      <b>${title}</b>
+      <small>${text}</small>
+    </button>
+  `;
+
+  return html`
+    <section class="infobox notice start" aria-labelledby="start-title">
+      <b id="start-title">${T('Ready to record your own money?', 'Siap mencatat uangmu sendiri?')}</b>
+      ${
+        own
+          ? T(
+              `You’re still using dummy data. Both choices remove everything here, including the ${own === 1 ? 'record' : formatNumber(own) + ' records'} you added.`,
+              `Kamu masih memakai data contoh. Kedua pilihan ini menghapus semuanya, termasuk ${formatNumber(own)} transaksi yang kamu tambahkan.`,
             )
-          }
-        </p>
-      `
-    : '';
+          : T(
+              'These are dummy records, so you can look around first. Choose how to start, and they’ll be removed.',
+              'Ini data contoh, supaya kamu bisa lihat-lihat dulu. Pilih cara mulai, nanti data contohnya dihapus.',
+            )
+      }
+      <div class="start-choices">
+        ${
+          choice(
+            'wask',
+            'trash',
+            T('Wipe data', 'Hapus data'),
+            T('Start empty and add your own', 'Mulai kosong, isi sendiri'),
+          )
+        }
+        ${
+          choice(
+            'templateLoad',
+            'list',
+            T('Load template', 'Isi template'),
+            T('With accounts and categories', 'Sudah ada akun dan kategori'),
+          )
+        }
+      </div>
+    </section>
+  `;
+};
 
 const stickyHeader = (h, c = '') => `<div class="fix ${c}">${h}</div>`;

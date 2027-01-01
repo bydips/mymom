@@ -2,8 +2,9 @@
 
 let picker = null;
 
-function openPicker(t, items, on, mk) {
-  picker = { items, on, mk };
+/* mk creates a new item from a typed name. help tells first-timers how: { title, text, add }. */
+function openPicker(t, items, on, mk, help) {
+  picker = { items, on, mk, help };
 
   openSheet(
     topSheet,
@@ -68,6 +69,29 @@ function renderPicker(q) {
     `;
   }
 
+  if (!s && picker.help && !picker.items.length) {
+    h += html`
+      <div class="empty">
+        <b>${picker.help.title}</b>
+        ${picker.help.text}
+        <button class="btn" data-a="pkf">${picker.help.add}</button>
+      </div>
+    `;
+  }
+
+  /* While the list is still short, a row reminds you that you can add more */
+  if (!s && picker.help && picker.items.length && picker.items.length <= 10) {
+    h += html`
+      <button class="row" data-a="pkf">
+        <span class="av">${iconSvg('plus')}</span>
+        <span class="t">
+          <b>${picker.help.add}</b>
+          <small>${T('Type its name in the search box', 'Ketik namanya di kotak pencarian')}</small>
+        </span>
+      </button>
+    `;
+  }
+
   if (!s) {
     const m = picker.items.filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 5);
     if (m.length && picker.items.length > 10) {
@@ -125,8 +149,26 @@ function pickPayee() {
       g: p.name[0].toUpperCase(),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  openPicker(T('Payee', 'Merchant'), l, choosePayee, n =>
-    choosePayee(putItem('pay', { name: n, type: draft.type })));
+  const income = draft.type === 'in';
+  openPicker(
+    T('Payee', 'Merchant'),
+    l,
+    choosePayee,
+    n => choosePayee(putItem('pay', { name: n, type: draft.type })),
+    {
+      title: income ? T('Who paid you?', 'Siapa yang bayar kamu?') : T('Who did you pay?', 'Kamu bayar ke siapa?'),
+      text: income
+        ? T(
+            'Type a name in the box above to create it, like your office or a client.',
+            'Ketik nama di kotak atas untuk membuatnya, misalnya kantor atau klien.',
+          )
+        : T(
+            'Type a name in the box above to create it, like a shop, an app or a person.',
+            'Ketik nama di kotak atas untuk membuatnya, misalnya toko, aplikasi atau orang.',
+          ),
+      add: T('New payee', 'Merchant baru'),
+    },
+  );
 }
 
 /* account used most in the last 10 records for this payee; a tie goes to the latest one */
@@ -199,6 +241,19 @@ const pickCategory = () => {
         type: draft.type,
       });
       recordSheet();
+    },
+    {
+      title: T('What was it for?', 'Ini untuk apa?'),
+      text: draft.type === 'in'
+        ? T(
+            'Type a category in the box above to create it, like Salary or Bonus.',
+            'Ketik kategori di kotak atas untuk membuatnya, misalnya Gaji atau Bonus.',
+          )
+        : T(
+            'Type a category in the box above to create it, like Food, Transport or Bills.',
+            'Ketik kategori di kotak atas untuk membuatnya, misalnya Makan, Transport atau Tagihan.',
+          ),
+      add: T('New category', 'Kategori baru'),
     },
   );
 };
