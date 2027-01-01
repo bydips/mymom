@@ -407,7 +407,11 @@ const ACTIONS = {
   edt: () => openDatePicker(draft.date || today(), d => {
     draft.date = d;
     recordSheet();
-  }),
+  }, '', true),
+  quickDate: date => {
+    topSheet.close();
+    datePicker.cb(date);
+  },
   whl: (v, b) => b.parentElement.scrollTo({ top: v * 44, behavior: 'smooth' }),
   dpd: () => {
     let d = toDateString(

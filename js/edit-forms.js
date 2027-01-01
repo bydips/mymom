@@ -453,7 +453,8 @@ const pickedLook = () => {
 
 let datePicker = null;
 
-function openDatePicker(v, cb, max) {
+/* "shortcuts" adds buttons for the last few days, which pick the date right away. */
+function openDatePicker(v, cb, max, shortcuts) {
   v = v || today();
   const [y, m, d] = v.split('-').map(Number);
   const now = +today().slice(0, 4);
@@ -469,6 +470,27 @@ function openDatePicker(v, cb, max) {
 
   openSheet(topSheet, T('Choose date', 'Pilih tanggal'), html`
     <div class="whs" tabindex="-1" autofocus>
+      ${
+        shortcuts
+          ? html`
+              <div class="quick-dates">
+                ${
+                  [
+                    [addDays(today(), -2), T('2 days ago', '2 hari lalu')],
+                    [addDays(today(), -1), T('Yesterday', 'Kemarin')],
+                    [today(), T('Today', 'Hari ini')],
+                  ]
+                    .map(([date, name]) => html`
+                      <button class="ch" data-a="quickDate" data-v="${date}" aria-pressed="${date === v}">
+                        ${name}
+                      </button>
+                    `)
+                    .join('')
+                }
+              </div>
+            `
+          : ''
+      }
       <div class="wh">
         ${col('d', T('Day', 'Tanggal'), [...Array(31)].map((_, i) => i + 1))}
         ${col('m', T('Month', 'Bulan'), monthNames)}
@@ -508,6 +530,10 @@ function updateWheels() {
     const k = wheelIndex(id);
     [...c.children].forEach((x, i) => x.setAttribute('aria-selected', i === k));
   });
+  const date = toDateString(new Date(y, m, wheelIndex('wd') + 1));
+  topSheet
+    .querySelectorAll('.quick-dates button')
+    .forEach(b => b.setAttribute('aria-pressed', b.dataset.v === date));
 }
 
 function repeatSheet() {

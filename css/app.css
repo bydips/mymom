@@ -2570,19 +2570,19 @@ dialog:has(.kp) .fl .ch {
 .kp button {
   display: grid;
   place-items: center;
-  height: clamp(40px, 6.2dvh, 54px);
+  height: clamp(44px, 7.4dvh, 66px);
   margin: 0;
   border: 0;
   border-radius: 0;
   background: #fff;
-  font-size: 23px;
+  font-size: 28px;
   font-weight: 600;
   text-align: center;
 }
 
 .kp .op {
   color: var(--mute);
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 500;
 }
 
@@ -2882,6 +2882,19 @@ body.hide #f3 {
 .whs {
   padding: 4px 20px calc(16px + env(safe-area-inset-bottom, 0px));
   outline: 0;
+}
+
+/* Shortcuts above the wheels: 2 days ago, yesterday, today */
+.quick-dates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.quick-dates .ch {
+  justify-content: center;
+  padding: 0 6px;
 }
 
 .wh {
