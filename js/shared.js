@@ -204,7 +204,7 @@ const searchBox = (id, v, ph) => html`
   </label>
 `;
 
-/* Shown while there are dummy records: two ways to start with your own. */
+/* Top of Settings, while there are dummy records: two ways to start with your own. */
 const startBanner = () => {
   if (!listItems('tx').some(isDummyRecord)) return '';
   const own = ownRecords().length;

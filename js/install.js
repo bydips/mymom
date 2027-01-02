@@ -14,7 +14,7 @@ addEventListener('appinstalled', () => {
   toast(T('Added to your home screen', 'Sudah ada di layar utama'));
 });
 
-/* True when My MOM was opened from the home screen. */
+/* True when My MoM was opened from the home screen. */
 const isInstalled = () =>
   matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
@@ -66,7 +66,7 @@ function installSheet() {
   openSheet(mainSheet, T('Add to home screen', 'Tambah ke layar utama'), html`
     <div class="db">
       <p class="hint">
-        ${T('Keep My MOM one tap away, like an app.', 'My MOM selalu dekat, cukup sekali ketuk.')}
+        ${T('Keep My MoM one tap away, like an app.', 'My MoM selalu dekat, cukup sekali ketuk.')}
       </p>
       <ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
       ${

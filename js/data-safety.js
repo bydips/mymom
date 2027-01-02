@@ -51,8 +51,8 @@ const damagedNote = () =>
           <b>${T('Your saved data was damaged', 'Data tersimpanmu rusak')}</b>
           ${
             T(
-              'My MOM couldn’t read it, so it was put aside and you’re starting empty. Nothing was thrown away. If you have a backup file, restore it.',
-              'My MOM tidak bisa membacanya, jadi datanya dipisahkan dan kamu mulai dari kosong. Tidak ada yang dibuang. Kalau punya file backup, pulihkan saja.',
+              'My MoM couldn’t read it, so it was put aside and you’re starting empty. Nothing was thrown away. If you have a backup file, restore it.',
+              'My MoM tidak bisa membacanya, jadi datanya dipisahkan dan kamu mulai dari kosong. Tidak ada yang dibuang. Kalau punya file backup, pulihkan saja.',
             )
           }
           <div class="notice-actions">

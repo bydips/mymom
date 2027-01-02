@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "My MOM",
-  "short_name": "My MOM",
+  "name": "My MoM",
+  "short_name": "My MoM",
   "description": "My Money Manager: a simple personal money tracker.",
   "start_url": "./",
   "scope": "./",

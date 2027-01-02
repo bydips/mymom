@@ -258,7 +258,7 @@ function lockApp() {
     locked: true,
     asksCurrentPin: true,
     title: T('Enter your PIN', 'Masukkan PIN'),
-    note: T('My MOM wants to know it’s you.', 'My MOM mau memastikan ini kamu.'),
+    note: T('My MoM wants to know it’s you.', 'My MoM mau memastikan ini kamu.'),
     onPin: async (pin, stillOpen) => {
       if (!await isCorrectPin(pin)) return wrongPin();
       if (stillOpen()) unlockApp();
@@ -399,8 +399,8 @@ async function createBiometricKey() {
   const key = await navigator.credentials.create({
     publicKey: {
       challenge: randomBytes(32),
-      rp: { name: 'My MOM' },
-      user: { id: randomBytes(16), name: 'My MOM', displayName: 'My MOM' },
+      rp: { name: 'My MoM' },
+      user: { id: randomBytes(16), name: 'My MoM', displayName: 'My MoM' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: {
         authenticatorAttachment: 'platform',
@@ -543,8 +543,8 @@ const biometricSheet = () => openSheet(mainSheet, T('Add biometrics', 'Tambah bi
     <p class="hint">
       ${
         T(
-          'My MOM never sees your face or fingerprint. Your PIN still works.',
-          'My MOM tidak pernah melihat wajah atau sidik jarimu. PIN tetap bisa dipakai.',
+          'My MoM never sees your face or fingerprint. Your PIN still works.',
+          'My MoM tidak pernah melihat wajah atau sidik jarimu. PIN tetap bisa dipakai.',
         )
       }
     </p>
@@ -618,8 +618,8 @@ const securitySection = () => {
             'pin',
             T('6-digit PIN', 'PIN 6 angka'),
             T(
-              'Asked when you want to see My MOM, or return after 1 minute away',
-              'Diminta saat mau ketemu My MOM, atau kembali setelah 1 menit',
+              'Asked when you want to see My MoM, or return after 1 minute away',
+              'Diminta saat mau ketemu My MoM, atau kembali setelah 1 menit',
             ),
             pinProblem,
           )
@@ -651,8 +651,8 @@ const securitySection = () => {
       <p class="hint">
         ${
           T(
-            'Not everyone should get to see My MOM. This locks the app, but doesn’t encrypt your records.',
-            'Tidak semua orang boleh ketemu My MOM. Aplikasinya terkunci, tapi catatanmu tidak dienkripsi.',
+            'Not everyone should get to see My MoM. This locks the app, but doesn’t encrypt your records.',
+            'Tidak semua orang boleh ketemu My MoM. Aplikasinya terkunci, tapi catatanmu tidak dienkripsi.',
           )
         }
       </p>

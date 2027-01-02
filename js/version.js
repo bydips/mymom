@@ -2,17 +2,18 @@
    Every push gives all files on the site a new date, so the date shown and the check for something
    newer need no work. Only the number below is changed by hand. */
 
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.5.0';
 
 /* When the page being used was put online. */
 const versionDate = () => new Date(document.lastModified);
 
-/* '' (not checked yet, or no connection), latest or newer */
+/* '' (not checked yet, or the check failed), latest or newer */
 let updateStatus = '';
 let lastUpdateCheck = 0;
 
 /* Asks the site for the date of its newest page, at most once a minute. */
 async function checkForUpdate() {
+  if (!navigator.onLine) return;
   if (Date.now() - lastUpdateCheck < 60000) return;
   lastUpdateCheck = Date.now();
 
@@ -24,38 +25,67 @@ async function checkForUpdate() {
   } catch (e) {
     return;
   }
-  const row = $('#refreshRow');
-  if (row) row.outerHTML = refreshRow();
+  showRefreshRow();
 }
 
-const refreshRow = () => html`
-  <button class="row refresh${updateStatus === 'newer' ? ' newer' : ''}" id="refreshRow" data-a="refresh">
-    <span class="av">${iconSvg('fresh')}</span>
-    <span class="t">
-      <b>${T('Refresh', 'Muat ulang')}</b>
-      <small style="white-space:normal">
-        ${
-          {
-            '': T('Get the latest version', 'Ambil versi terbaru'),
-            latest: T('You have the latest version', 'Kamu sudah pakai versi terbaru'),
-            newer: T('A new version is ready', 'Versi baru sudah siap'),
-          }[updateStatus]
-        }
-      </small>
-    </span>
-  </button>
-`;
+const showRefreshRow = () => {
+  const row = $('#refreshRow');
+  if (row && !row.disabled) row.outerHTML = refreshRow();
+};
+
+addEventListener('offline', showRefreshRow);
+addEventListener('online', () => {
+  showRefreshRow();
+  lastUpdateCheck = 0;
+  if ($('#refreshRow')) checkForUpdate();
+});
+
+/* Title and caption of the Refresh button */
+const refreshTexts = () => {
+  if (!navigator.onLine) {
+    return [
+      T('Offline mode', 'Mode offline'),
+      T('Go online to get the latest version', 'Sambungkan internet untuk ambil versi terbaru'),
+    ];
+  }
+  return {
+    '': [T('Refresh', 'Muat ulang'), T('Get the latest version', 'Ambil versi terbaru')],
+    latest: [
+      T('Up to date', 'Sudah terbaru'),
+      T('You have the latest version', 'Kamu pakai versi paling baru'),
+    ],
+    newer: [
+      T('New version available', 'Ada versi baru'),
+      T('Tap to update. Your records won’t change.', 'Ketuk untuk memperbarui. Catatanmu tetap aman.'),
+    ],
+  }[updateStatus];
+};
+
+const refreshRow = () => {
+  const [title, caption] = refreshTexts();
+  const newer = navigator.onLine && updateStatus === 'newer';
+  return html`
+    <button class="row refresh${newer ? ' newer' : ''}" id="refreshRow" data-a="refresh">
+      <span class="av">${iconSvg('fresh')}</span>
+      <span class="t">
+        <b>${title}</b>
+        <small style="white-space:normal">${caption}</small>
+      </span>
+    </button>
+  `;
+};
 
 const versionLine = () => {
   const d = versionDate();
   return html`
     <p class="version">
-      My MOM ${T('version', 'versi')} ${APP_VERSION} · ${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}
+      My MoM ${T('version', 'versi')} ${APP_VERSION} · ${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}
     </p>
   `;
 };
 
 /* Downloads every file of the app again, past the browser's saved copies, then opens the new version.
+   It also replaces the copy that opens without internet (js/offline-copy.js).
    The person's records are kept in the browser's storage, which this doesn't touch. */
 const REFRESHED_KEY = 'saku-refreshed';
 
@@ -73,18 +103,17 @@ async function refreshApp() {
   if (row) row.disabled = true;
   row?.classList.add('busy');
 
-  const files = [...document.querySelectorAll('script[src], link[rel=stylesheet], link[rel=manifest]')]
-    .map(f => f.src || f.href);
-
   try {
-    const answers = await Promise.all(
-      [location.pathname, ...files].map(f => fetch(f, { cache: 'reload', signal: AbortSignal.timeout?.(20000) })),
-    );
-    if (answers.some(a => !a.ok)) throw 0;
-    await Promise.all(answers.map(a => a.arrayBuffer())); // wait for all of them to arrive
+    const files = await downloadApp();
+    if (navigator.serviceWorker?.controller) await saveCopy(files).catch(() => removeCopies());
   } catch (e) {
-    $('#refreshRow') && ($('#refreshRow').outerHTML = refreshRow());
-    return toast(T('No connection. Try again later.', 'Tidak ada koneksi. Coba lagi nanti.'));
+    if (row) row.disabled = false;
+    showRefreshRow();
+    return toast(
+      navigator.onLine
+        ? T('Couldn’t update. Try again later.', 'Belum bisa diperbarui. Coba lagi nanti.')
+        : T('No connection. Try again later.', 'Tidak ada koneksi. Coba lagi nanti.'),
+    );
   }
   try {
     sessionStorage.setItem(REFRESHED_KEY, '1');
@@ -101,5 +130,13 @@ function afterRefresh() {
     return;
   }
   state.tab = 'set';
-  toast(T('Refreshed', 'Sudah dimuat ulang'));
+  toast(T('You’re up to date', 'Sudah versi terbaru'));
+}
+
+/* Keeps a copy of the app on the device, so it opens without internet (sw.js).
+   Not on your own computer, where changed files should show right away. */
+if (navigator.serviceWorker && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  });
 }

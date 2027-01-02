@@ -274,7 +274,7 @@ function exportPdf() {
 
   for (let i = 0; i < Math.max(1, all.length); i += per) {
     let c =
-      T(36, H - 40, 'My MOM records', 'F2', 14)
+      T(36, H - 40, 'My MoM records', 'F2', 14)
         + T(36, H - 56, `Exported ${today()}. ${all.length} records. Income Rp ${total('Income')}. Expense Rp ${total('Expense')}.`);
     let y = H - 80;
     COL.forEach(([x, h]) => c += T(h === 'Amount' ? x - 28 : x, y, h, 'F2'));
@@ -410,7 +410,7 @@ function restoreSheet() {
     html`
       <div class="db">
         <label class="lb" for="bf">
-          ${T('Choose your My MOM backup file', 'Pilih file backup My MOM')}
+          ${T('Choose your My MoM backup file', 'Pilih file backup My MoM')}
         </label>
         <input class="inp" type="file" id="bf" accept=".json,application/json" style="padding:11px">
         <p id="er" class="rd" role="alert" style="font-size:14px;padding-top:8px"></p>
@@ -432,8 +432,8 @@ async function restoreBackup() {
   } catch (e) {
     return showError(
       T(
-        'That isn’t a My MOM backup. Choose the file you saved from Back up everything.',
-        'Ini bukan backup My MOM. Pilih file dari menu Backup semua.',
+        'That isn’t a My MoM backup. Choose the file you saved from Back up everything.',
+        'Ini bukan backup My MoM. Pilih file dari menu Backup semua.',
       ),
     );
   }

@@ -1,6 +1,6 @@
 THIRD-PARTY LICENCES
 
-My MOM uses the two components below. They belong to their own authors
+My MoM uses the two components below. They belong to their own authors
 and keep their own licences. Everything else is covered by LICENSE.
 
 

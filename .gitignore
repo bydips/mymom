@@ -1,7 +1,7 @@
 # macOS
 .DS_Store
 
-# Backups and exports from My MOM
+# Backups and exports from My MoM
 my-mom-*.json
 my-mom-*.txt
 my-mom-*.csv

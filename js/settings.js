@@ -32,6 +32,7 @@ const settingsSubpage = (title, h) => html`
 
 const preferencesPage = () => settingsSubpage(T('Preferences', 'Preferensi'), html`
   <section class="sec">
+    <h2 style="padding-bottom:6px">${T('Interface', 'Tampilan')}</h2>
     <div class="gp">
       <div class="row lrow">
         <span class="av" aria-hidden="true">
@@ -214,8 +215,8 @@ const termsPage = () => settingsSubpage(
       <p>
         ${
           T(
-            'Everything you record stays on your device. My MOM doesn’t send it to me or to anyone else. That also makes you the one who keeps it safe.',
-            'Semua yang kamu catat tetap di perangkatmu. My MOM tidak mengirimnya ke saya atau siapa pun. Artinya, kamu juga yang menjaganya.',
+            'Everything you record stays on your device. My MoM doesn’t send it to me or to anyone else. That also makes you the one who keeps it safe.',
+            'Semua yang kamu catat tetap di perangkatmu. My MoM tidak mengirimnya ke saya atau siapa pun. Artinya, kamu juga yang menjaganya.',
           )
         }
       </p>
@@ -225,7 +226,7 @@ const termsPage = () => settingsSubpage(
         [
           T('No sign-up', 'Tanpa daftar'),
           T('No ads', 'Tanpa iklan'),
-          T('My MOM isn’t tracking you', 'My MOM tidak melacakmu'),
+          T('My MoM isn’t tracking you', 'My MoM tidak melacakmu'),
         ]
           .map(x => `<span>${x}</span>`)
           .join('')
@@ -250,29 +251,29 @@ const termsPage = () => settingsSubpage(
         [
           T('PIN and biometrics', 'PIN dan biometrik'),
           T(
-            'You can turn on a PIN or biometrics in Preferences, so not everyone gets to see My MOM. It locks the app but doesn’t encrypt your records. I can’t reset a forgotten PIN. Your device checks your face or fingerprint, and My MOM never sees it.',
-            'Kamu bisa menyalakan PIN atau biometrik di Preferensi, jadi tidak semua orang bisa ketemu My MOM. Aplikasinya terkunci, tapi catatanmu tidak dienkripsi. Saya tidak bisa mengganti PIN yang lupa. Wajah atau sidik jarimu diperiksa oleh perangkat, dan My MOM tidak pernah melihatnya.',
+            'You can turn on a PIN or biometrics in Preferences, so not everyone gets to see My MoM. It locks the app but doesn’t encrypt your records. I can’t reset a forgotten PIN. Your device checks your face or fingerprint, and My MoM never sees it.',
+            'Kamu bisa menyalakan PIN atau biometrik di Preferensi, jadi tidak semua orang bisa ketemu My MoM. Aplikasinya terkunci, tapi catatanmu tidak dienkripsi. Saya tidak bisa mengganti PIN yang lupa. Wajah atau sidik jarimu diperiksa oleh perangkat, dan My MoM tidak pernah melihatnya.',
           ),
         ],
         [
           T('Outside services', 'Layanan luar'),
           T(
-            'The app itself loads nothing from other services. The site that hosts My MOM has its own privacy policy.',
-            'Aplikasi ini tidak memuat apa pun dari layanan lain. Situs yang meng-host My MOM punya kebijakan privasi sendiri.',
+            'The app itself loads nothing from other services. The site that hosts My MoM has its own privacy policy.',
+            'Aplikasi ini tidak memuat apa pun dari layanan lain. Situs yang meng-host My MoM punya kebijakan privasi sendiri.',
           ),
         ],
         [
           T('If you contact me', 'Kalau kamu menghubungi saya'),
           T(
-            'Your message reaches me through a form service, and I only use it to reply and fix things. My MOM won’t tell me anything about your money.',
-            'Pesanmu sampai ke saya lewat layanan formulir, dan hanya saya pakai untuk membalas dan memperbaiki masalah. My MOM tidak akan cerita apa pun soal uangmu.',
+            'Your message reaches me through a form service, and I only use it to reply and fix things. My MoM won’t tell me anything about your money.',
+            'Pesanmu sampai ke saya lewat layanan formulir, dan hanya saya pakai untuk membalas dan memperbaiki masalah. My MoM tidak akan cerita apa pun soal uangmu.',
           ),
         ],
         [
           T('Terms of use', 'Ketentuan penggunaan'),
           T(
-            'My MOM is a personal tracking tool, provided as is. It is not financial, tax or investment advice. Check important figures against your bank.',
-            'My MOM adalah alat pencatatan pribadi, disediakan apa adanya. Bukan saran keuangan, pajak, atau investasi. Cocokkan angka penting dengan data bankmu.',
+            'My MoM is a personal tracking tool, provided as is. It is not financial, tax or investment advice. Check important figures against your bank.',
+            'My MoM adalah alat pencatatan pribadi, disediakan apa adanya. Bukan saran keuangan, pajak, atau investasi. Cocokkan angka penting dengan data bankmu.',
           ),
         ],
       ]
@@ -350,8 +351,8 @@ const contactPage = () => {
         maxlength="1500"
         placeholder="${
           T(
-            'Tell me what happened or what you wish My MOM did',
-            'Ceritakan yang terjadi atau yang kamu harapkan dari My MOM',
+            'Tell me what happened or what you wish My MoM did',
+            'Ceritakan yang terjadi atau yang kamu harapkan dari My MoM',
           )
         }">
         ${esc(state.contactMessage)}
@@ -410,7 +411,7 @@ document.addEventListener('input', e => {
   if (k) state[k] = e.target.value;
 });
 
-const contactSubject = () => 'My MOM: ' + state.contactTopic;
+const contactSubject = () => 'My MoM: ' + state.contactTopic;
 
 const setContactStatus = v => {
   state.contactStatus = v;
@@ -493,7 +494,7 @@ async function copyContact() {
 
 const aboutPage = () => settingsSubpage(T('About me', 'Tentang saya'), html`
   <div class="hero-p">
-    <h2 style="margin-top:0">${T('Meet My MOM', 'Kenalan dengan My MOM')}</h2>
+    <h2 style="margin-top:0">${T('Meet My MoM', 'Kenalan dengan My MoM')}</h2>
     <p>
       ${
         T(
@@ -508,8 +509,8 @@ const aboutPage = () => settingsSubpage(T('About me', 'Tentang saya'), html`
       [
         T('The idea', 'Idenya'),
         T(
-          'Mom helps you remember the little things. My MOM does the same with your money: the coffee, the ride, the snack you forgot about.',
-          'Ibu bantu kamu ingat hal-hal kecil. My MOM juga, tapi soal uang: kopi, ojek, jajan yang sudah kamu lupa.',
+          'Mom helps you remember the little things. My MoM does the same with your money: the coffee, the ride, the snack you forgot about.',
+          'Ibu bantu kamu ingat hal-hal kecil. My MoM juga, tapi soal uang: kopi, ojek, jajan yang sudah kamu lupa.',
         ),
       ],
       [
@@ -520,7 +521,7 @@ const aboutPage = () => settingsSubpage(T('About me', 'Tentang saya'), html`
         ),
       ],
       [
-        T('My MOM can keep a secret', 'My MOM bisa jaga rahasia'),
+        T('My MoM can keep a secret', 'My MoM bisa jaga rahasia'),
         T(
           'Your records stay on your device. I can’t see them, so I can’t bring them back if they’re lost either. Back up regularly.',
           'Catatanmu tersimpan di perangkatmu. Saya tidak bisa melihatnya, jadi tidak bisa mengembalikannya juga kalau hilang. Backup secara rutin, ya.',
@@ -574,7 +575,7 @@ function settingsPage() {
       <div class="pad" style="padding-bottom:6px">${pageHeader(tr('Settings'), installButton())}</div>
     `)
       + html`
-        <div class="pad">${damagedNote()}</div>
+        <div class="pad">${startBanner()}${damagedNote()}</div>
         <div class="pad cols">
           ${
             sec(
@@ -656,15 +657,15 @@ function settingsPage() {
                   ? R(
                       'practice',
                       'play',
-                      T('Ask My MOM', 'Tanya My MOM'),
-                      T('My MOM will show you how it’s done', 'Biar My MOM tunjukkan caranya'),
+                      T('Ask My MoM', 'Tanya My MoM'),
+                      T('My MoM will show you how it’s done', 'Biar My MoM tunjukkan caranya'),
                     )
                   : '')
                 + R(
                   'sub',
                   'heart',
                   T('About me', 'Tentang saya'),
-                  T('The idea behind My MOM', 'Ide di balik My MOM'),
+                  T('The idea behind My MoM', 'Ide di balik My MoM'),
                   'about',
                 )
                 + R(
