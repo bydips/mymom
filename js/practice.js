@@ -60,12 +60,12 @@ const PRACTICE_STEPS = [
     part: 2,
     text: () => T('Who did you pay? Tap Payee.', 'Bayar ke siapa? Ketuk Merchant.'),
     spots: () => ['#d1 [data-a=epy]'],
-    done: () => topSheet.open && topSheet.querySelector('#pl'),
+    done: () => $('#payList'),
   },
   {
     part: 2,
     text: () => T('Tap GoFood. Its category comes along.', 'Ketuk GoFood. Kategorinya ikut terisi.'),
-    spots: () => [`#pl [data-v="${practicePayee().id}"]`],
+    spots: () => [`#payList [data-v="${practicePayee().id}"]`],
     done: () => draft?.pay === practicePayee().id,
   },
   {
@@ -220,7 +220,7 @@ const practiceSpots = () =>
 
 function isInView(target) {
   const { top, bottom } = target.getBoundingClientRect();
-  const around = (target.closest('.db') || document.documentElement).getBoundingClientRect();
+  const around = (target.closest('.pay-list, .db') || document.documentElement).getBoundingClientRect();
   const middle = (top + bottom) / 2;
   return middle > Math.max(0, around.top) && middle < Math.min(innerHeight, around.bottom);
 }

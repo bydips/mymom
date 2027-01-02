@@ -30,8 +30,6 @@ const timeframeBar = () => {
   `;
 };
 
-const initials = n => esc(n.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase());
-
 function recordRow(t, a) {
   const c = findItem('cat', t.cat);
   const mv = t.type === 'move';

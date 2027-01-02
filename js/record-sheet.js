@@ -37,13 +37,7 @@ function renderPicker(q) {
       ${
         x.dot
           ? colorDot(x.dot)
-          : x.aid
-          ? accountTile(x.aid)
-          : x.em
-          ? emojiTile(x)
-          : html`
-              <span class="av">${x.icon ? iconSvg(x.icon) : initials(x.name)}</span>
-            `
+          : accountTile(x.aid)
       }
       <span class="t">
         <b>${esc(x.name)}</b>
@@ -135,41 +129,166 @@ const recentUse = k => {
 const defaultCategory = p => p && itemName('cat', p.def) ? findItem('cat', p.def) : null;
 const fitsDraftType = p => [draft.type, undefined].includes(defaultCategory(p)?.type || p.type);
 
-function pickPayee() {
-  const u = recentUse('pay');
+/* ---------- Payee: shortcuts, and the dropdown with a search bar and all of them ---------- */
 
-  const l = listItems('pay')
+/* The ones that fit this record, used most in the last 60 days first. */
+function payeeChoices() {
+  const used = recentUse('pay');
+  return listItems('pay')
     .filter(fitsDraftType)
-    .map(p => ({
-      id: p.id,
-      name: p.name,
-      n: u[p.id],
-      sub: defaultCategory(p) ? defaultCategory(p).name : '',
-      ...payeeLook(p),
-      g: p.name[0].toUpperCase(),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const income = draft.type === 'in';
-  openPicker(
-    T('Payee', 'Merchant'),
-    l,
-    choosePayee,
-    n => choosePayee(putItem('pay', { name: n, type: draft.type })),
-    {
-      title: income ? T('Who paid you?', 'Siapa yang bayar kamu?') : T('Who did you pay?', 'Kamu bayar ke siapa?'),
-      text: income
-        ? T(
-            'Type a name in the box above to create it, like your office or a client.',
-            'Ketik nama di kotak atas untuk membuatnya, misalnya kantor atau klien.',
-          )
-        : T(
-            'Type a name in the box above to create it, like a shop, an app or a person.',
-            'Ketik nama di kotak atas untuk membuatnya, misalnya toko, aplikasi atau orang.',
-          ),
-      add: T('New payee', 'Merchant baru'),
-    },
-  );
+    .sort((a, b) => (used[b.id] || 0) - (used[a.id] || 0) || a.name.localeCompare(b.name))
+    .map(p => ({ p, used: !!used[p.id] }));
 }
+
+const payeeChip = p => html`
+  <button class="ch" data-a="payPick" data-v="${esc(p.id)}" aria-pressed="${draft.pay === p.id}">
+    <span aria-hidden="true">${esc(payeeLook(p).em)}</span>
+    <b>${esc(p.name)}</b>
+  </button>
+`;
+
+/* Under a closed payee field: a row with up to six, until one is chosen. */
+function payeeShortcuts() {
+  if (draft.pay) return '';
+  const top = payeeChoices().filter(({ p, used }) => used && defaultCategory(p)).slice(0, 6);
+  if (!top.length) return '';
+  return html`
+    <div class="fl" role="group" aria-label="${T('Most used payees', 'Merchant favorit')}">
+      ${top.map(({ p }) => payeeChip(p)).join('')}
+    </div>
+  `;
+}
+
+/* The field itself. Open, it is the search bar, starting with the chosen name. */
+function payeeField(open) {
+  const payee = findItem('pay', draft.pay);
+  const name = itemName('pay', draft.pay);
+  const category = itemName('cat', draft.cat) && findItem('cat', draft.cat);
+  const fixed = category && defaultCategory(payee); // comes with the payee
+  const badge = category
+    ? `<em class="bdg" style="--c:${categoryLook(category).col}">${esc(category.name)}</em>`
+    : '';
+  const hint = T('Search or type a new name', 'Cari atau ketik nama baru');
+
+  if (open) {
+    return html`
+      <div class="pr">
+        <div class="f pf">
+          <span aria-hidden="true">${T('Payee', 'Merchant')}${name ? ' · ' + hint : ''}</span>
+          <input
+            id="payq"
+            value="${esc(name)}"
+            placeholder="${hint}"
+            aria-label="${hint}"
+            autocomplete="off"
+            enterkeyhint="search">
+          <button class="ib" data-a="clr" data-v="payq" aria-label="${T('Clear', 'Hapus')}" ${name ? '' : 'hidden'}>
+            ${iconSvg('x')}
+          </button>
+          <button
+            class="pay-close"
+            data-a="epy"
+            aria-expanded="true"
+            aria-controls="payList"
+            aria-label="${T('Close the list', 'Tutup daftar')}">
+            ${iconSvg('d')}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  return html`
+    <div class="pr">
+      <button class="f pf" data-a="epy" aria-expanded="false">
+        <span>${T('Payee', 'Merchant')}</span>
+        <b class="${draft.pay ? '' : 'ph'}">${esc(name || T('Who was it?', 'Pilih merchant'))}</b>
+        ${fixed || !draft.pay ? badge : ''}
+        ${iconSvg('d')}
+      </button>
+      ${
+        draft.pay && !fixed
+          ? html`
+              <button class="cbt" data-a="eca" aria-label="${T('Choose category', 'Pilih kategori')}">
+                ${badge || `<em class="bdg">+ ${T('Category', 'Kategori')}</em>`}
+              </button>
+            `
+          : ''
+      }
+    </div>
+  `;
+}
+
+const payeeBox = open => payeeField(open) + (open
+  ? html`
+      <div class="pay-list" id="payList" role="group" aria-label="${T('Payee', 'Merchant')}">
+        ${payeeListHtml('')}
+      </div>
+    `
+  : payeeShortcuts());
+
+function payeeListHtml(typed) {
+  const unchanged = draft.pay && typed === itemName('pay', draft.pay);
+  const name = unchanged ? '' : typed.trim(); // all of them, until you change the chosen name
+  const search = name.toLowerCase();
+  const all = payeeChoices().map(({ p }) => p);
+
+  if (!search && !all.length) {
+    const income = draft.type === 'in';
+    return html`
+      <p class="pay-help">
+        <b>${income ? T('Who paid you?', 'Siapa yang bayar kamu?') : T('Who did you pay?', 'Kamu bayar ke siapa?')}</b>
+        ${
+          income
+            ? T(
+                'Type a name in the box above to create it, like your office or a client.',
+                'Ketik nama di kotak atas untuk membuatnya, misalnya kantor atau klien.',
+              )
+            : T(
+                'Type a name in the box above to create it, like a shop, an app or a person.',
+                'Ketik nama di kotak atas untuk membuatnya, misalnya toko, aplikasi atau orang.',
+              )
+        }
+      </p>
+    `;
+  }
+
+  const addChip = (action, text) => html`
+    <button class="ch add" data-a="${action}">${iconSvg('plus')}<b>${text}</b></button>
+  `;
+  const isNew = search && !all.some(p => p.name.toLowerCase() === search);
+  return (isNew ? addChip('payNew', `${T('Create', 'Buat')} “${esc(name)}”`) : '')
+    + all.filter(p => p.name.toLowerCase().includes(search)).map(payeeChip).join('')
+    // While the list is still short, a reminder that you can add more
+    + (!search && all.length <= 10 ? addChip('payFocus', T('New payee', 'Merchant baru')) : '');
+}
+
+/* The list comes first. The phone's keyboard opens when the field is tapped again, or right away when
+   there is nothing to choose yet. */
+function togglePayees() {
+  const open = !$('#payList');
+  $('#payBox').innerHTML = payeeBox(open);
+  const usesKeys = document.documentElement.classList.contains('kbd');
+  if (!open) $('#payBox [data-a=epy]').focus({ preventScroll: true });
+  else if (usesKeys || !payeeChoices().length) $('#payq').focus();
+}
+
+/* An empty field means no payee, so clearing it also lets go of the chosen one and its category. */
+function searchPayees(typed) {
+  if (!typed && draft.pay) {
+    draft.pay = '';
+    draft.cat = '';
+    draft.auto = 0;
+    mainSheet.querySelector('.pf > span').textContent = T('Payee', 'Merchant');
+    mainSheet.querySelectorAll('[data-a=save]').forEach(b => b.disabled = !draftIsComplete());
+  }
+  $('#payList').innerHTML = payeeListHtml(typed);
+}
+
+/* Tapping the field puts the cursor after the name, wherever the tap was. */
+document.addEventListener('focusin', e => {
+  if (e.target.id !== 'payq') return;
+  setTimeout(() => e.target.setSelectionRange(e.target.value.length, e.target.value.length));
+});
 
 /* account used most in the last 10 records for this payee; a tie goes to the latest one */
 function usualAccount(pay, type) {
@@ -316,8 +435,6 @@ const amountHtml = () => html`
 function recordSheet() {
   const mv = draft.type === 'move';
   const day = draft.date || today();
-  const lock =
-    draft.pay && defaultCategory(findItem('pay', draft.pay)) && itemName('cat', draft.cat);
 
   const H = (a, l, id) => html`
     <button class="hf" data-a="${a}">
@@ -336,44 +453,6 @@ function recordSheet() {
       <b>${longDate(day)}</b>
     </button>
   `;
-  const cb =
-    draft.cat && itemName('cat', draft.cat)
-      ? html`
-          <em class="bdg" style="--c:${categoryLook(findItem('cat', draft.cat)).col}">
-            ${esc(itemName('cat', draft.cat))}
-          </em>
-        `
-      : '';
-
-  const PR = html`
-    <div class="pr">
-      <button class="f pf" data-a="epy">
-        <span>${T('Payee', 'Merchant')}</span>
-        <b class="${draft.pay ? '' : 'ph'}">
-          ${esc(itemName('pay', draft.pay) || T('Who was it?', 'Pilih merchant'))}
-        </b>
-        ${lock || !draft.pay ? cb : ''}
-        ${iconSvg('r')}
-      </button>
-      ${
-        draft.pay && !lock
-          ? html`
-              <button
-                class="cbt"
-                data-a="eca"
-                aria-label="${T('Choose category', 'Pilih kategori')}">
-                ${cb || `<em class="bdg">+ ${T('Category', 'Kategori')}</em>`}
-              </button>
-            `
-          : ''
-      }
-    </div>
-  `;
-  const u = recentUse('pay');
-  const top5 = listItems('pay')
-    .filter(p => u[p.id] && defaultCategory(p) && fitsDraftType(p))
-    .sort((a, b) => u[b.id] - u[a.id])
-    .slice(0, 6);
 
   openSheet(
     mainSheet,
@@ -430,26 +509,8 @@ function recordSheet() {
                     autocomplete="off">
                 </label>
               `
-            : PR
-                + (top5.length && !draft.pay
-                  ? html`
-                      <div
-                        class="fl"
-                        role="group"
-                        aria-label="${T('Most used payees', 'Merchant favorit')}">
-                        ${
-                          top5.map(p => html`
-                            <button class="ch" data-a="quick" data-v="${p.id}">
-                              <span aria-hidden="true">${esc(payeeLook(p).em)}</span>
-                              ${esc(p.name)}
-                            </button>
-                          `)
-                            .join('')
-                        }
-                      </div>
-                    `
-                  : '')
-                + html`
+            : html`
+                  <div id="payBox">${payeeBox(false)}</div>
                   <div class="two">${H('eac', T('Account', 'Akun'), draft.acc)}${DT}</div>
                   <label class="f">
                     <span>${T('Note', 'Catatan')}</span>

@@ -390,7 +390,6 @@ const ACTIONS = {
   upcoming: upcomingSheet,
   upcomingStop: stopUpcoming,
   add: v => newRecord(v || 'out'),
-  quick: v => choosePayee(draft.pay === v ? '' : v),
   ety: v => {
     draft.type = v;
     if (draft.pay && v !== 'move' && !fitsDraftType(findItem('pay', draft.pay))) {
@@ -403,7 +402,10 @@ const ACTIONS = {
     draft.auto = 0;
     recordSheet();
   },
-  epy: pickPayee,
+  epy: togglePayees,
+  payPick: id => id === draft.pay ? togglePayees() : choosePayee(id),
+  payNew: () => choosePayee(putItem('pay', { name: $('#payq').value.trim(), type: draft.type })),
+  payFocus: () => $('#payq').focus(),
   eca: pickCategory,
   eac: () => openPicker(
     draft.type === 'move' ? T('From', 'Dari') : T('Account', 'Akun'),
@@ -567,6 +569,7 @@ document.addEventListener('input', e => {
     $('#lst').innerHTML = managerListHtml();
   }
   if (i.id === 'pq') renderPicker(i.value);
+  if (i.id === 'payq') searchPayees(i.value);
   if (i.id === 'enote') draft.note = i.value;
 });
 

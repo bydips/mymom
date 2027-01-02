@@ -2771,6 +2771,94 @@ dialog:has(.kp) .fl .ch {
   grid-area: 1 / 3 / 3 / 4;
 }
 
+/* Open payee field: the whole left side is the search bar, and the label lies on top of it */
+.pf > input {
+  grid-area: 1 / 1 / 3 / 2;
+  width: 100%;
+  height: 49px;
+  padding: 18px 0 0;
+  text-overflow: ellipsis;
+}
+
+.pf > input::placeholder {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+/* same height and text positions as the closed field */
+.pr div.f.pf {
+  grid-template-rows: 22px 27px;
+  padding: 0;
+}
+
+div.pf > span:first-child {
+  align-self: end;
+  z-index: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pf > .ib {
+  grid-area: 1 / 2 / 3 / 3;
+}
+
+.pay-close {
+  display: grid;
+  grid-area: 1 / 3 / 3 / 4;
+  place-items: center end;
+  width: 44px;
+  height: 44px;
+}
+
+.pay-close svg {
+  transform: rotate(180deg);
+}
+
+/* All payees. Half a row peeks out to show that it scrolls */
+.pay-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 192px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.pay-list .ch {
+  max-width: 100%;
+}
+
+.pay-list .ch b {
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
+}
+
+.pay-list .ch::after {
+  inset: -4px 0;
+}
+
+.ch.add {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--deep);
+}
+
+.pay-help {
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pay-help b {
+  display: block;
+  color: var(--ink);
+}
+
 .cbt {
   flex: none;
   min-height: 44px;

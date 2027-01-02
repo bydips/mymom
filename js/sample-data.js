@@ -1,7 +1,10 @@
 /* Sample data shown to new visitors: accounts, categories, payees and two years of records. */
 
 /* Raise this after changing the sample: visitors who never touched theirs then get the new one. */
-const SAMPLE_VERSION = 6;
+const SAMPLE_VERSION = 7;
+
+/* What the All accounts card adds up to. */
+const SAMPLE_TOTAL = 123456000;
 
 function sampleData() {
   let s = 77;
@@ -189,7 +192,7 @@ function sampleData() {
 
   /* showcase: every account type, pockets, repeats, notes, future records, unusual months */
   [
-    ['Bibit', 'Investment', 2e6],
+    ['Bibit', 'Investment', 22e6],
     ['Arisan', 'Other', 0],
     ['Emergency fund', 'Pocket', 6e6, 6e6, 'Jenius'],
     ['Summer trip', 'Pocket', 0, 3e6],
@@ -340,6 +343,14 @@ function sampleData() {
     ['Fund dividend', '💹', '#12806a'],
   ].forEach(([n, em, col]) => Object.assign(P[n], { em, col }));
   payee('Warung Baru', { em: '🍜' });
+
+  /* Deposito starts with whatever is missing to reach the total today (moves don't change it) */
+  const total = o.acc.reduce((sum, a) => sum + a.open, 0)
+    + o.tx
+      .filter(t => t.date <= today() && t.type !== 'move')
+      .reduce((sum, t) => sum + (t.type === 'in' ? t.amt : -t.amt), 0);
+  o.acc.find(a => a.id === A.Deposito).open += SAMPLE_TOTAL - total;
+
   o.v = SAMPLE_VERSION;
   return o;
 }
