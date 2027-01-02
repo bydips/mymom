@@ -576,6 +576,19 @@ function upcomingSheet(id) {
   openSheet(mainSheet, T('Coming up', 'Akan datang'), html`
     <div class="db">
       ${scheduledSummary(t, date, days === 1 ? T('Tomorrow', 'Besok') : T(`In ${days} days`, `${days} hari lagi`))}
+      <button class="row" data-a="upcomingEdit" data-v="${id}">
+        <span class="av">${iconSvg('edit')}</span>
+        <span class="t">
+          <b>Edit</b>
+          <small style="white-space:normal">
+            ${
+              t.rep
+                ? T('This one and the ones after it. Past records stay', 'Yang ini dan seterusnya. Catatan lama tetap ada')
+                : T('Change the amount, date or anything else', 'Ubah nominal, tanggal, atau lainnya')
+            }
+          </small>
+        </span>
+      </button>
       <button class="row danger" data-a="upcomingStop" data-v="${id}">
         <span class="av">${iconSvg(t.rep ? 'x' : 'trash')}</span>
         <span class="t">
@@ -593,6 +606,11 @@ function upcomingSheet(id) {
       </button>
     </div>
   `);
+}
+
+function editUpcoming(id) {
+  const { t, date } = upcomingRecords().find(x => x.t.id === id);
+  t.date === date ? editRecord(id) : editNextRepeat(t, date);
 }
 
 /* A record already saved with a future date is removed. Otherwise its latest record just stops repeating. */

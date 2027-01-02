@@ -143,66 +143,75 @@ document.addEventListener('change', e => {
   if (e.target.id === 'wok') $('#wgo').disabled = !e.target.checked;
 });
 
-const presetPage = () => {
-  const loadRow = (action, icon, title, text) => html`
-    <button class="row" data-a="${action}">
-      <span class="av">${iconSvg(icon)}</span>
-      <span class="t"><b>${title}</b><small style="white-space:normal">${text}</small></span>
-    </button>
-  `;
+/* A settings row that does its job right away, so it has no arrow. */
+const actionRow = (action, icon, title, text) => html`
+  <button class="row" data-a="${action}">
+    <span class="av">${iconSvg(icon)}</span>
+    <span class="t"><b>${title}</b><small style="white-space:normal">${text}</small></span>
+  </button>
+`;
 
-  return settingsSubpage(T('Preset', 'Preset'), html`
-    <p class="infobox">
-      <b>${T('Ready to make your own records?', 'Siap mencatat keuanganmu sendiri?')}</b>
+const exportPage = () => settingsSubpage('Export', html`
+  <section class="sec">
+    <div class="gp">
+      ${actionRow('csv', 'list', 'CSV', T('For Sheets and other apps', 'Untuk Sheets dan aplikasi lain'))}
+      ${actionRow('xls', 'grid', 'Excel', T('An .xlsx workbook', 'File .xlsx'))}
+      ${actionRow('pdf', 'doc', 'PDF', T('A list to print or share', 'Daftar untuk dicetak atau dibagikan'))}
+    </div>
+  </section>
+`);
+
+const presetPage = () => settingsSubpage(T('Preset', 'Preset'), html`
+  <p class="infobox">
+    <b>${T('Ready to make your own records?', 'Siap mencatat keuanganmu sendiri?')}</b>
+    ${
+      T(
+        'Load the template for a quick start, or wipe the data to start empty. Loading either one replaces everything here, including your own records.',
+        'Isi template supaya cepat mulai, atau hapus semua data untuk mulai dari kosong. Mengisi template atau data contoh akan mengganti semua data di sini, termasuk catatanmu sendiri.',
+      )
+    }
+  </p>
+  <section class="sec">
+    <div class="gp">
       ${
-        T(
-          'Load the template for a quick start, or wipe the data to start empty. Loading either one replaces everything here, including your own records.',
-          'Isi template supaya cepat mulai, atau hapus semua data untuk mulai dari kosong. Mengisi template atau data contoh akan mengganti semua data di sini, termasuk catatanmu sendiri.',
+        actionRow(
+          'templateLoad',
+          'list',
+          T('Load template', 'Isi template'),
+          T(
+            'Accounts, payees and categories, all at zero with no records',
+            'Akun, merchant, dan kategori, semua nol tanpa transaksi',
+          ),
         )
       }
-    </p>
-    <section class="sec">
-      <div class="gp">
-        ${
-          loadRow(
-            'templateLoad',
-            'list',
-            T('Load template', 'Isi template'),
-            T(
-              'Accounts, payees and categories, all at zero with no records',
-              'Akun, merchant, dan kategori, semua nol tanpa transaksi',
-            ),
-          )
-        }
-        ${
-          loadRow(
-            'dummyLoad',
-            'spin',
-            T('Load dummy data', 'Isi data contoh'),
-            T(
-              'Sample accounts with two years of made-up records to explore',
-              'Akun contoh dengan transaksi dua tahun untuk dicoba',
-            ),
-          )
-        }
-      </div>
-    </section>
-    <section class="sec">
-      <div class="gp">
-        <button class="row danger" data-a="wask">
-          <span class="av">${iconSvg('trash')}</span>
-          <span class="t">
-            <b>${T('Wipe data', 'Hapus semua data')}</b>
-            <small style="white-space:normal">
-              ${T('Erase everything on this device', 'Hapus semua yang ada di perangkat ini')}
-            </small>
-          </span>
-          ${iconSvg('r')}
-        </button>
-      </div>
-    </section>
-  `);
-};
+      ${
+        actionRow(
+          'dummyLoad',
+          'spin',
+          T('Load dummy data', 'Isi data contoh'),
+          T(
+            'Sample accounts with two years of made-up records to explore',
+            'Akun contoh dengan transaksi dua tahun untuk dicoba',
+          ),
+        )
+      }
+    </div>
+  </section>
+  <section class="sec">
+    <div class="gp">
+      <button class="row danger" data-a="wask">
+        <span class="av">${iconSvg('trash')}</span>
+        <span class="t">
+          <b>${T('Wipe data', 'Hapus semua data')}</b>
+          <small style="white-space:normal">
+            ${T('Erase everything on this device', 'Hapus semua yang ada di perangkat ini')}
+          </small>
+        </span>
+        ${iconSvg('r')}
+      </button>
+    </div>
+  </section>
+`);
 
 const termsPage = () => settingsSubpage(
   T('Terms & privacy', 'Ketentuan & privasi'),
@@ -294,7 +303,7 @@ const contactPage = () => {
   const busy = state.contactStatus === 'busy';
 
   if (state.contactStatus === 'ok') {
-    return settingsSubpage(T('Contact me', 'Hubungi saya'), html`
+    return settingsSubpage(T('Contact My MoM', 'Hubungi My MoM'), html`
       <div class="empty" id="cok" role="status" tabindex="-1">
         <b>${T('Message sent', 'Pesan terkirim')}</b>
         ${
@@ -308,7 +317,7 @@ const contactPage = () => {
     `);
   }
 
-  return settingsSubpage(T('Contact me', 'Hubungi saya'), html`
+  return settingsSubpage(T('Contact My MoM', 'Hubungi My MoM'), html`
     <fieldset class="cform" ${busy ? 'disabled' : ''}>
       <span class="lb">${T('What is it about?', 'Tentang apa?')}</span>
       <div class="seg" role="group">
@@ -492,7 +501,7 @@ async function copyContact() {
   }
 }
 
-const aboutPage = () => settingsSubpage(T('About me', 'Tentang saya'), html`
+const aboutPage = () => settingsSubpage(T('About My MoM', 'Tentang My MoM'), html`
   <div class="hero-p">
     <h2 style="margin-top:0">${T('Meet My MoM', 'Kenalan dengan My MoM')}</h2>
     <p>
@@ -542,6 +551,7 @@ const aboutPage = () => settingsSubpage(T('About me', 'Tentang saya'), html`
 `);
 
 const SETTINGS_PAGES = {
+  export: exportPage,
   prefs: preferencesPage,
   preset: presetPage,
   terms: termsPage,
@@ -612,24 +622,13 @@ function settingsPage() {
                   'swap',
                   T('Restore a backup', 'Pulihkan dari backup'),
                   T('Replaces what is here now', 'Data saat ini akan diganti'),
-                ),
-            )
-          }
-          ${
-            sec(
-              'Export',
-              R(
-                'csv',
-                'list',
-                'CSV',
-                T('For Sheets and other apps', 'Untuk Sheets dan aplikasi lain'),
-              )
-                + R('xls', 'grid', 'Excel', T('An .xlsx workbook', 'File .xlsx'))
+                )
                 + R(
-                  'pdf',
+                  'sub',
                   'doc',
-                  'PDF',
-                  T('A list to print or share', 'Daftar untuk dicetak atau dibagikan'),
+                  'Export',
+                  T('Your records as CSV, Excel or PDF', 'Transaksimu dalam CSV, Excel, atau PDF'),
+                  'export',
                 ),
             )
           }
@@ -653,6 +652,16 @@ function settingsPage() {
                   T('Load a template or examples, wipe data', 'Isi template atau contoh, hapus data'),
                   'preset',
                 )
+                + R(
+                  'sub',
+                  'doc',
+                  T('Terms & privacy', 'Ketentuan & privasi'),
+                  T(
+                    'You keep your own data',
+                    'Datamu, kamu yang pegang',
+                  ),
+                  'terms',
+                )
                 + (canPractice()
                   ? R(
                       'practice',
@@ -664,24 +673,14 @@ function settingsPage() {
                 + R(
                   'sub',
                   'heart',
-                  T('About me', 'Tentang saya'),
+                  T('About My MoM', 'Tentang My MoM'),
                   T('The idea behind My MoM', 'Ide di balik My MoM'),
                   'about',
                 )
                 + R(
                   'sub',
-                  'doc',
-                  T('Terms & privacy', 'Ketentuan & privasi'),
-                  T(
-                    'You keep your own data',
-                    'Datamu, kamu yang pegang',
-                  ),
-                  'terms',
-                )
-                + R(
-                  'sub',
                   'mail',
-                  T('Contact me', 'Hubungi saya'),
+                  T('Contact My MoM', 'Hubungi My MoM'),
                   T('Report a bug or share an idea', 'Laporkan masalah atau kirim ide'),
                   'contact',
                 ),

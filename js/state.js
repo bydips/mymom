@@ -43,7 +43,8 @@ const state = {
 
 /* The record being added or edited, or null when the record sheet is closed.
    Fields: type (out, in, move), x (typed amount, e.g. "5000+2000"), acc, to, cat, pay, date, note,
-   rep (repeat), kp (keypad is open), accSet (the user chose the account), id (when editing). */
+   rep (repeat), kp (keypad is open), accSet (the user chose the account), id (when editing),
+   follows (when editing the next one of a repeating record: the record it repeats from). */
 let draft = null;
 
 function currentRange(k = state.timeframe, at = state.anchorDate) {
@@ -68,7 +69,7 @@ function currentRange(k = state.timeframe, at = state.anchorDate) {
     const a = listItems('tx').reduce((s, t) => t.date < s ? t.date : s, today());
     return {
       a,
-      b: listItems('tx').reduce((m, t) => t.date > m ? t.date : m, today()),
+      b: today(),
       l: T('All time', 'Semua waktu'),
     };
   }

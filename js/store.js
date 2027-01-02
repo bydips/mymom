@@ -161,5 +161,6 @@ const accountBalance = (a, upto = today()) =>
 const netWorth = u => listItems('acc').reduce((s, a) => s + accountBalance(a, u), 0);
 const accountName = id => id && findItem('acc', id) ? findItem('acc', id).name : '';
 const sumOfType = (l, ty) => l.reduce((s, t) => t.type === ty ? s + t.amt : s, 0);
-const recordsBetween = (a, b) => listItems('tx').filter(t => t.date >= a && t.date <= b);
+/* Only what has happened. Records with a future date are in Coming up, see upcomingRecords. */
+const recordsBetween = (a, b) => listItems('tx').filter(t => t.date >= a && t.date <= b && t.date <= today());
 const newestFirst = (a, b) => b.date.localeCompare(a.date) || b.updated - a.updated;

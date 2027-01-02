@@ -1,7 +1,6 @@
 /* Pieces used by several pages: header, timeframe bar, search and the record list. */
 
 const pageHeader = (t, x = '') => `<div class="bar"><h1>${t}</h1><div>${x}</div></div>`;
-const latestDate = () => listItems('tx').reduce((m, t) => t.date > m ? t.date : m, today());
 const rangeEnd = r => r.b > today() ? today() : r.b;
 
 const timeframeBar = () => {
@@ -22,7 +21,7 @@ const timeframeBar = () => {
         data-a="step"
         data-v="1"
         aria-label="${T('Next period', 'Periode berikutnya')}" ${
-          canStep() && r.b < latestDate() ? '' : 'disabled'
+          canStep() && r.b < today() ? '' : 'disabled'
         }>
         ${iconSvg('r')}
       </button>
@@ -65,7 +64,6 @@ function recordRow(t, a) {
             esc(
               [
                 mv ? 'Transfer' : accountName(t.acc),
-                t.date > today() ? T('Upcoming', 'Terjadwal') : '',
                 t.note,
               ]
                 .filter(Boolean)

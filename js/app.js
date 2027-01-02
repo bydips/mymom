@@ -274,7 +274,7 @@ const ACTIONS = {
   rst: restoreBackup,
   step: v => {
     state.anchorDate = shiftPeriod(+v);
-    if (state.anchorDate > latestDate()) state.anchorDate = latestDate();
+    if (state.anchorDate > today()) state.anchorDate = today();
     applyTimeframe();
   },
   tf: timeframeSheet,
@@ -368,11 +368,7 @@ const ACTIONS = {
   mga: manageAccountsSheet,
   fm: () => showError(formSubmit()),
   fd: () => formSubmit.del(),
-  tx: v => {
-    const t = findItem('tx', v);
-    draft = { ...t, x: String(t.amt), note: t.note || '' };
-    recordSheet();
-  },
+  tx: editRecord,
   insightsTab: v => {
     state.insightsTab = v;
     render();
@@ -388,6 +384,7 @@ const ACTIONS = {
   stoppedAdd: addStopped,
   stoppedRemove: dropStopped,
   upcoming: upcomingSheet,
+  upcomingEdit: editUpcoming,
   upcomingStop: stopUpcoming,
   add: v => newRecord(v || 'out'),
   ety: v => {

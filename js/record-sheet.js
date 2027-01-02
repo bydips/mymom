@@ -409,12 +409,27 @@ function newRecord(ty = 'out') {
   recordSheet();
 }
 
+function editRecord(id) {
+  const t = findItem('tx', id);
+  draft = { ...t, x: String(t.amt), note: t.note || '' };
+  recordSheet();
+}
+
+/* The next one of a repeating record isn't saved yet. Saving the draft creates it, and the repeating goes on
+   from there, so the past record stays as it was. */
+function editNextRepeat(t, date) {
+  draft = { ...t, id: '', follows: t.id, date, x: String(t.amt), note: t.note || '', accSet: 1 };
+  recordSheet();
+}
+
+const isEditing = () => !!(draft.id || draft.follows);
+
 const amountHtml = () => html`
   <div class="big c-${draft.type}">
     ${
       !amountsHidden
         ? bigAmountHtml(evaluateAmount(draft.x))
-        : draft.id && !draft.kp
+        : isEditing() && !draft.kp
         ? `<i>Rp</i>${HIDDEN_AMOUNT}`
         : `<i>Rp</i>${formatNumber(evaluateAmount(draft.x))}`
     }
@@ -456,7 +471,7 @@ function recordSheet() {
 
   openSheet(
     mainSheet,
-    draft.id ? T('Edit record', 'Edit transaksi') : T('New record', 'Transaksi baru'),
+    isEditing() ? T('Edit record', 'Edit transaksi') : T('New record', 'Transaksi baru'),
     html`
       <div class="ty-${draft.type}" style="padding:4px 20px 0;flex:none">
         <div class="seg">
@@ -524,7 +539,7 @@ function recordSheet() {
                 `
         }
       </div>
-      <div class="sv${!draft.kp && (draft.id || evaluateAmount(draft.x) > 0) ? '' : ' off'}">
+      <div class="sv${!draft.kp && (isEditing() || evaluateAmount(draft.x) > 0) ? '' : ' off'}">
         ${
           draft.id
             ? html`
@@ -608,7 +623,7 @@ function toggleKeypad(v) {
   }
   const f = mainSheet.querySelector('.sv');
   if (f) {
-    f.classList.toggle('off', !!v || !(draft.id || evaluateAmount(draft.x) > 0));
+    f.classList.toggle('off', !!v || !(isEditing() || evaluateAmount(draft.x) > 0));
     f.querySelector('.svb').disabled = !draftIsComplete();
   }
 }
@@ -655,16 +670,27 @@ function saveRecord() {
     return tellUser({ title: balanceProblemTitle(problem), text: balanceProblemText(o, problem) });
   }
   rememberForUndo();
+  const before = was || (draft.follows && findItem('tx', draft.follows));
+  const toComingUp = o.date > today() && !(was && was.date > today()) && !draft.follows;
   const n =
-    draft.id ? T('Changes saved', 'Perubahan tersimpan') : T('Record saved', 'Transaksi tersimpan');
+    toComingUp
+      ? T('Saved to Coming up', 'Tersimpan di Akan datang')
+      : isEditing()
+      ? T('Changes saved', 'Perubahan tersimpan')
+      : T('Record saved', 'Transaksi tersimpan');
   if (o.pay && !defaultCategory(findItem('pay', o.pay))) {
     putItem('pay', { id: o.pay, def: o.cat });
   }
   o.rep = draft.rep || '';
   if (o.date > today()) o.plan = 1; // checked again on the day, see runSchedule
   else if (was && was.plan) o.plan = 0;
-  o.rd = o.rep ? (was && was.date === o.date && was.rd) || parseDate(o.date).getDate() : 0;
+  const sameDay = before && o.date === (was ? was.date : nextRepeatDate(before.date, before.rep, before.rd));
+  o.rd = o.rep ? (sameDay && before.rd) || parseDate(o.date).getDate() : 0;
+  if (draft.follows) {
+    o.sid = before.sid || before.id;
+    putItem('tx', { id: before.id, rep: '' });
+  }
   putItem('tx', o);
   runSchedule();
-  finishChange(n, !!was);
+  finishChange(n, !!before);
 }
