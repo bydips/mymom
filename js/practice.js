@@ -1,5 +1,5 @@
-/* Practice: a short guided try-out with pretend money. It puts Rp 100.000 in GoPay and records a GoFood
-   order of Rp 20.000. It runs on its own data, and saveDb() saves nothing until it is over, so the
+/* Practice: a short guided try-out with pretend money. It puts Rp100.000 in GoPay and records a GoFood
+   order of Rp20.000. It runs on its own data, and saveDb() saves nothing until it is over, so the
    person's own data can't be touched, not even when the app is closed halfway. */
 
 const PRACTICE_BALANCE = 1e5;
@@ -37,8 +37,8 @@ const PRACTICE_STEPS = [
     part: 1,
     typing: true,
     text: () => T(
-      'Let’s say you have Rp 100.000 in GoPay. Type 100000.',
-      'Misalnya saldo GoPay kamu Rp 100.000. Ketik 100000.',
+      'Let’s say you have Rp100.000 in GoPay. Type 100000.',
+      'Misalnya saldo GoPay kamu Rp100.000. Ketik 100000.',
     ),
     spots: () => ['#d2 .bl:has(#f3)'],
     done: () => +$('#f3')?.value.replace(/\D/g, '') === PRACTICE_BALANCE,
@@ -71,7 +71,7 @@ const PRACTICE_STEPS = [
   {
     part: 2,
     typing: true,
-    text: () => T('The order was Rp 20.000. Type 20000.', 'Pesanannya Rp 20.000. Ketik 20000.'),
+    text: () => T('The order was Rp20.000. Type 20000.', 'Pesanannya Rp20.000. Ketik 20000.'),
     spots: () => ['#am', '#d1 .kp'],
     done: () => draft && evaluateAmount(draft.x) === PRACTICE_SPENT,
   },
@@ -85,8 +85,8 @@ const PRACTICE_STEPS = [
     part: 2,
     last: true,
     text: () => T(
-      'Rp 100.000 minus Rp 20.000 leaves Rp 80.000. Your balance follows every record.',
-      'Rp 100.000 dikurangi Rp 20.000, sisa Rp 80.000. Saldomu mengikuti setiap transaksi.',
+      'Rp100.000 minus Rp20.000 leaves Rp80.000. Your balance follows every record.',
+      'Rp100.000 dikurangi Rp20.000, sisa Rp80.000. Saldomu mengikuti setiap transaksi.',
     ),
     spots: () => [`#app .al[data-v="${practiceAccount().id}"]`],
     done: () => false,

@@ -1,7 +1,7 @@
 /* Sample data shown to new visitors: accounts, categories, payees and two years of records. */
 
 /* Raise this after changing the sample: visitors who never touched theirs then get the new one. */
-const SAMPLE_VERSION = 7;
+const SAMPLE_VERSION = 9;
 
 /* What the All accounts card adds up to. */
 const SAMPLE_TOTAL = 123456000;
@@ -342,7 +342,7 @@ function sampleData() {
     ['Camera corner', '📷', '#64707d'],
     ['Fund dividend', '💹', '#12806a'],
   ].forEach(([n, em, col]) => Object.assign(P[n], { em, col }));
-  payee('Warung Baru', { em: '🍜' });
+  payee('Warung Baru', { em: '🍜', type: 'out', def: C['Eating out'] });
 
   /* Deposito starts with whatever is missing to reach the total today (moves don't change it) */
   const total = o.acc.reduce((sum, a) => sum + a.open, 0)

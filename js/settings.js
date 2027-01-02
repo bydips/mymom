@@ -905,15 +905,13 @@ function managerListHtml() {
         `
       : '')
       + html`
-        <div class="${ls.length > 7 ? 'has-az' : ''}">
-          ${
-            ls.map(c =>
-              `<div class="grp" id="L-${esc(c)}"><div class="day">${esc(c)}</div><div class="box">`
-                + l.filter(x => firstLetter(x) === c).map(x => row(x)).join('')
-                + '</div></div>')
-              .join('')
-          }
-        </div>
+        ${
+          ls.map(c =>
+            `<div class="grp" id="L-${esc(c)}"><div class="day">${esc(c)}</div><div class="box">`
+              + l.filter(x => firstLetter(x) === c).map(x => row(x)).join('')
+              + '</div></div>')
+            .join('')
+        }
       `
   );
 }

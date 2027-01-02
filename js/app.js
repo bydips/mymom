@@ -389,7 +389,7 @@ const ACTIONS = {
   add: v => newRecord(v || 'out'),
   ety: v => {
     draft.type = v;
-    if (draft.pay && v !== 'move' && !fitsDraftType(findItem('pay', draft.pay))) {
+    if (draft.pay && v !== 'move' && !fitsDraftType(draftPayee())) {
       draft.pay = '';
       draft.cat = '';
     }
@@ -401,7 +401,7 @@ const ACTIONS = {
   },
   epy: togglePayees,
   payPick: id => id === draft.pay ? togglePayees() : choosePayee(id),
-  payNew: () => choosePayee(putItem('pay', { name: $('#payq').value.trim(), type: draft.type })),
+  payNew: () => createPayee($('#payq').value.trim()),
   payFocus: () => $('#payq').focus(),
   eca: pickCategory,
   eac: () => openPicker(

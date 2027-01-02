@@ -129,12 +129,24 @@ const recentUse = k => {
 const defaultCategory = p => p && itemName('cat', p.def) ? findItem('cat', p.def) : null;
 const fitsDraftType = p => [draft.type, undefined].includes(defaultCategory(p)?.type || p.type);
 
+/* A payee typed in New record is saved together with the record. Until then it is only in the draft. */
+const NEW_PAYEE = 'new';
+const draftPayee = () => draft.pay === NEW_PAYEE
+  ? { id: NEW_PAYEE, name: draft.payName, type: draft.type }
+  : findItem('pay', draft.pay);
+const draftPayeeName = () => draft.pay === NEW_PAYEE ? draft.payName : itemName('pay', draft.pay);
+
+function createPayee(name) {
+  draft.payName = name;
+  choosePayee(NEW_PAYEE);
+}
+
 /* ---------- Payee: shortcuts, and the dropdown with a search bar and all of them ---------- */
 
 /* The ones that fit this record, used most in the last 60 days first. */
 function payeeChoices() {
   const used = recentUse('pay');
-  return listItems('pay')
+  return [...listItems('pay'), ...(draft.pay === NEW_PAYEE ? [draftPayee()] : [])]
     .filter(fitsDraftType)
     .sort((a, b) => (used[b.id] || 0) - (used[a.id] || 0) || a.name.localeCompare(b.name))
     .map(p => ({ p, used: !!used[p.id] }));
@@ -161,8 +173,8 @@ function payeeShortcuts() {
 
 /* The field itself. Open, it is the search bar, starting with the chosen name. */
 function payeeField(open) {
-  const payee = findItem('pay', draft.pay);
-  const name = itemName('pay', draft.pay);
+  const payee = draftPayee();
+  const name = draftPayeeName();
   const category = itemName('cat', draft.cat) && findItem('cat', draft.cat);
   const fixed = category && defaultCategory(payee); // comes with the payee
   const badge = category
@@ -227,7 +239,7 @@ const payeeBox = open => payeeField(open) + (open
   : payeeShortcuts());
 
 function payeeListHtml(typed) {
-  const unchanged = draft.pay && typed === itemName('pay', draft.pay);
+  const unchanged = draft.pay && typed === draftPayeeName();
   const name = unchanged ? '' : typed.trim(); // all of them, until you change the chosen name
   const search = name.toLowerCase();
   const all = payeeChoices().map(({ p }) => p);
@@ -319,7 +331,7 @@ function choosePayee(id) {
 
   if (id) {
     const a = usualAccount(id, draft.type);
-    const c = defaultCategory(findItem('pay', id));
+    const c = defaultCategory(draftPayee());
     if (c) draft.cat = c.id;
     if (a && !draft.id && !draft.accSet) {
       draft.acc = a;
@@ -678,7 +690,9 @@ function saveRecord() {
       : isEditing()
       ? T('Changes saved', 'Perubahan tersimpan')
       : T('Record saved', 'Transaksi tersimpan');
-  if (o.pay && !defaultCategory(findItem('pay', o.pay))) {
+  if (o.pay === NEW_PAYEE) {
+    o.pay = putItem('pay', { name: draft.payName, type: o.type, def: o.cat });
+  } else if (o.pay && !defaultCategory(findItem('pay', o.pay))) {
     putItem('pay', { id: o.pay, def: o.cat });
   }
   o.rep = draft.rep || '';

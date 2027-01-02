@@ -238,12 +238,22 @@ svg.i {
 }
 
 .big i {
-  margin-right: .15em;
   color: inherit;
   font-size: .55em;
   font-style: normal;
   font-weight: 700;
   vertical-align: .35em;
+}
+
+/* The figure on the blue cards in Insights */
+.field .big {
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -.02em;
+}
+
+.field .big i {
+  font-weight: 400;
 }
 
 /* ======================================================================
@@ -960,7 +970,8 @@ main {
 }
 
 /* A to Z bar beside the payee list. It fills the height between the header and the menu.
-   Each letter is small, but its touch area is 44px wide and the finger can slide. */
+   The letters stand in the page margin, so the list keeps its full width. Their touch area also covers
+   the empty edge of the list, 32px in all, and the finger can slide. */
 .az {
   position: fixed;
   top: calc(var(--fh, 0px) + 4px);
@@ -981,12 +992,12 @@ main {
   flex: 0 1 28px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  width: 44px;
+  justify-content: center;
+  width: 32px;
   min-height: 0;
-  padding: 0 10px 0 0;
+  padding: 0 0 0 14px;
   color: var(--deep);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   pointer-events: auto;
@@ -997,7 +1008,7 @@ main {
   content: attr(data-v);
   position: absolute;
   top: 50%;
-  right: 38px;
+  right: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1007,10 +1018,6 @@ main {
   border-radius: 999px;
   background: var(--deep-soft);
   font-size: 16px;
-}
-
-.has-az {
-  padding-right: 22px;
 }
 
 .grp.here .day {
@@ -3164,7 +3171,6 @@ textarea.inp.ta {
 .bl {
   display: flex;
   align-items: center;
-  gap: 8px;
   min-height: 54px;
   padding: 0 6px 0 16px;
   border-radius: 14px;
@@ -3177,12 +3183,14 @@ textarea.inp.ta {
 
 .bl span {
   color: var(--mute);
+  font-size: 18px;
   font-weight: 700;
 }
 
 .bl input {
   flex: 1;
   min-width: 0;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--ink);

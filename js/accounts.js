@@ -172,7 +172,7 @@ function accountsPage() {
         id
           ? html`
               <button class="cd-edit" data-a="eAcc" data-v="${id}" aria-label="Edit ${esc(n)}">
-                ${iconSvg('pen')}
+                ${iconSvg('edit')}
                 Edit
               </button>
             `

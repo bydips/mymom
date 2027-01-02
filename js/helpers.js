@@ -124,7 +124,7 @@ const longDate = s =>
 const formatNumber = n => Math.abs(Math.round(n)).toLocaleString('id-ID');
 const HIDDEN_AMOUNT = '••••••';
 const formatAmount = n => amountsHidden ? HIDDEN_AMOUNT : formatNumber(n);
-const formatRupiah = n => (n < 0 ? '−' : '') + 'Rp ' + formatAmount(n);
+const formatRupiah = n => (n < 0 ? '−' : '') + 'Rp' + formatAmount(n);
 let amountsHidden = false;
 
 try {

@@ -576,31 +576,30 @@ function payeeType(p) {
   return defaultCategory(p)?.type || p.type || '';
 }
 
-const payeeCategoryOptions = (type, chosen) => html`
-  <option value="">
-    ${type ? T('Not set', 'Belum diisi') : T('Choose expense or income first', 'Pilih jenisnya dulu')}
-  </option>
-  ${
-    type
-      ? categoryTree(
-          listItems('cat').filter(c => c.type === type),
-          (a, b) => a.name.localeCompare(b.name),
-        )
-          .map(({ c, kid }) => html`
-            <option value="${c.id}" ${chosen === c.id ? 'selected' : ''}>
-              ${kid ? '└ ' : ''}
-              ${esc(c.name)}
-            </option>
-          `)
-          .join('')
-      : ''
-  }
-`;
+/* Every payee has a category. The first line only asks for it, and goes away once there is one. */
+function payeeCategoryOptions(type, chosen) {
+  const categories = listItems('cat').filter(c => c.type === type);
+  const hint = !type
+    ? T('Choose expense or income first', 'Pilih jenisnya dulu')
+    : categories.length
+    ? T('Choose a category', 'Pilih kategori')
+    : T('No categories yet', 'Belum ada kategori');
+
+  return (categories.some(c => c.id === chosen) ? '' : `<option value="">${hint}</option>`)
+    + categoryTree(categories, (a, b) => a.name.localeCompare(b.name))
+      .map(({ c, kid }) => html`
+        <option value="${c.id}" ${chosen === c.id ? 'selected' : ''}>
+          ${kid ? '└ ' : ''}
+          ${esc(c.name)}
+        </option>
+      `)
+      .join('');
+}
 
 /* A new payee starts with expense or income. After that it stays fixed, so old records still match. */
 function payeeForm(id, n) {
   const p = id && findItem('pay', id);
-  const type = p ? payeeType(p) : '';
+  const type = p ? payeeType(p) || 'out' : ''; // chosen once, when the payee is made
 
   const f = () => {
     const picked = $('[name=payType]:checked')?.value;
@@ -614,6 +613,11 @@ function payeeForm(id, n) {
         ? T(`${same.name} is already used for expense.`, `${same.name} sudah dipakai untuk pengeluaran.`)
         : T(`${same.name} is already used for income.`, `${same.name} sudah dipakai untuk pemasukan.`);
     }
+    if (name && !same && !$('#f2').value) {
+      return listItems('cat').some(c => c.type === picked)
+        ? T('Choose a category.', 'Pilih kategorinya dulu.')
+        : T('Add a category first, in Settings > Categories.', 'Buat kategori dulu di Pengaturan > Kategori.');
+    }
     return saveNamedItem('pay', id, { type: picked, def: $('#f2').value, ...pickedLook() });
   };
   if (id) f.del = deleteHandler('pay', id);
@@ -622,7 +626,7 @@ function payeeForm(id, n) {
     id ? T('Edit payee', 'Edit merchant') : T('New payee', 'Merchant baru'),
     lookFields(p, categoryLook(defaultCategory(p)), 'Payee', p ? p.name : n || '')
       + html`
-        <fieldset class="pay-type" ${type ? 'disabled' : ''}>
+        <fieldset class="pay-type" ${p ? 'disabled' : ''}>
           <legend class="lb">${T('Used for', 'Dipakai untuk')}</legend>
           ${
             [['out', 'Expense'], ['in', 'Income']]

@@ -275,7 +275,7 @@ function exportPdf() {
   for (let i = 0; i < Math.max(1, all.length); i += per) {
     let c =
       T(36, H - 40, 'My MoM records', 'F2', 14)
-        + T(36, H - 56, `Exported ${today()}. ${all.length} records. Income Rp ${total('Income')}. Expense Rp ${total('Expense')}.`);
+        + T(36, H - 56, `Exported ${today()}. ${all.length} records. Income Rp${total('Income')}. Expense Rp${total('Expense')}.`);
     let y = H - 80;
     COL.forEach(([x, h]) => c += T(h === 'Amount' ? x - 28 : x, y, h, 'F2'));
     c += `0.8 G ${36} ${y - 6} m ${W - 36} ${y - 6} l S\n`;
